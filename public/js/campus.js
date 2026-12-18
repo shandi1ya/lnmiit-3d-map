@@ -271,21 +271,35 @@ mark('Academic Block',851,324,11,125,-42,0);
 mark('Lecture Halls',797,488,14,105,34,1);
 mark('LT 9 & LT 10',810,573,10,72,-22,2);
 mark('Research & Entrepreneurship Park',1110,388,13,101,135,1);
-mark('Girls’ Hostel',1235,432,14,111,116,2);
-mark('West Residence',561,557,16,125,-50,2);
+mark('GH Extension',1235,432,13,111,116,2);
+mark('Girls’ Hostel (GH)',561,557,16,125,-50,2);
 mark('Open-air Theatre',780,668,6,94,-40,1);
-mark('Dining Hall',593,676,8,72,36,2);
+mark('Dining Hall · Mess A & B',593,676,8,72,36,2);
 mark('BH 1',570,852,17,133,-53,0);
 mark('BH 2',752,846,16,132,-124,0);
 mark('BH 3',986,688,29,111,-141,0);
 mark('BH 4',671,1395,22,119,-140,1);
 mark('Basketball Courts',538,1019,3,96,-45,1);
-mark('Sports Activity Centre',654,1041,11,85,-150,1);
+mark('Student Activity Centre',654,1041,11,85,-150,1);
 mark('Medical Centre',688,976,6,65,-119,2);
 mark('Faculty Housing',386,845,10,106,55,2);
-mark('International Centre',213,1142,23,216,-135,1);
-mark('Cricket & Football Ground',112,1564,3,263,-67,0);
+mark('LICAI',213,1142,23,216,-135,1);
+mark('Cricket Ground',50,1533,3,202,-67,0);
 mark('Main Entrance',592,35,8.7,104,136,2);
+mark('Guest House',385,681,10,78,29);
+mark('Faculty Family Park',368,783,4,82,60);
+mark('Food Court',692,662,6,69,128);
+mark('Hanuman Ji Temple',646,942,5,38,17);
+mark('Tennis & Volleyball',542,1084,4,84,35);
+mark('Football Ground',192,1604,3,195,-70);
+mark('Service Apartments',506,1219,13,86,-48);
+mark('Fire Station',476,1467,6,72,170);
+mark('LICAI Forecourt',262,894,7,91,-60);
+mark('Faculty Offices',1007,357,8,89,60);
+mark('Jogging Track',339,534,4,98,33);
+mark('Faculty Quarters C & D',390,1047,13,104,37);
+mark('BH 3 Parking',896,687,4,62,129);
+mark('Water Treatment Plant',870,784,6,62,165);
 // Gate origin in the north-up site grid. Use the same frame for the
 // forecourt mesh, surface markings, walkable extent and visitor viewpoint.
 const entryAngle=.417;
@@ -342,12 +356,11 @@ const walks=[
  [[617,605],[653,604],[696,608],[733,613],[784,614]],
  [[718,612],[718,666],[716,713],[716,747]],
  [[627,666],[653,666],[691,666],[716,666],[731,666]],
- [[654,845],[636,845]],[[654,845],[686,845]],
  [[645,428],[649,445],[685,448],[715,451],[737,447]],
  [[770,429],[781,439],[785,444]],
  [[842,444],[844,506],[844,566],[844,602],[832,626]],
  [[649,501],[627,499],[580,498],[532,494],[453,498]],
- [[653,604],[673,586],[699,562],[733,529]],
+ [[695,470],[696,491],[696,532],[697,606]],
  [[716,713],[756,731],[802,733],[844,705]],
  [[478,285],[529,244],[576,219],[627,205],[660,187]],
  [[642,292],[625,306],[612,357],[596,390],[567,428],[513,436],[455,455]],
@@ -355,23 +368,62 @@ const walks=[
  [[454,745],[409,767],[407,837]],[[454,819],[453,869],[433,919],[402,941],[362,956]],
  [[464,964],[477,997],[479,1069],[460,1080]],
  [[604,965],[610,988],[628,999],[653,998]],[[653,965],[669,959],[702,961],[730,974],[752,976]],
- [[603,1015],[580,1015]],[[603,1060],[585,1109],[561,1182]],
- [[290,954],[299,1002],[295,1080],[312,1164],[321,1224],[310,1306],[271,1322],[244,1361],[236,1384]],
+ [[603,1015],[576,1015]],[[603,1015],[612,1012]],[[603,1015],[599,1032],[603,1060]],[[603,1060],[585,1109],[561,1182]],
+ [[290,954],[299,1002],[295,1080],[309,1121],[312,1164],[321,1224],[310,1306],[271,1322],[244,1361],[236,1384]],
  [[256,1487],[223,1470],[181,1456],[122,1439],[70,1422],[-19,1408],[-66,1415]],
  [[310,1306],[226,1324],[145,1307],[44,1294],[-62,1308]],
  [[256,1487],[230,1522],[199,1584]],[[122,1439],[108,1489],[91,1534]],
  [[321,1224],[353,1202],[418,1195],[490,1169]],[[445,1406],[425,1375],[396,1352],[361,1342],[310,1306]],
  [[1156,399],[1153,432],[1170,449],[1218,473]],[[1153,432],[1120,446],[1070,443],[1027,448]],
  [entryAt(5,2.32),entryAt(5,12),entryAt(4,31),entryAt(3,39),[520,144],[463,264],[419,363],[311,591],[259,710],[198,824]],
- [[912,198],[884,211],[875,248],[878,279]]
+ [[912,198],[884,211],[875,248],[878,279]],
+ // Faculty lane, laboratory approaches, paved east forecourt and lecture hall walks.
+ [[909,270],[908,300],[907,376],[907,413],[926,454],[952,501],[971,535]],
+ [[907,300],[961,300],[1009,300],[1046,304]],[[998,420],[1005,410],[1007,403]],[[907,413],[960,422],[998,420],[1005,410],[1037,418]],
+ [[1037,418],[1060,420],[1070,443]],[[1070,443],[1070,381],[1085,318]],
+ [[1218,473],[1289,509],[1322,460],[1321,436]],[[844,506],[880,506],[916,520],[958,552]],
+ [[770,429],[805,444],[842,444]],[[784,545],[771,550],[771,590],[784,599]],
+ [[696,491],[707,491],[733,491],[736,487]],[[734,472],[751,472]],[[649,466],[633,463],[622,453]],[[649,445],[644,457],[631,454],[593,455],[566,464],[455,455]],
+ [[636,560],[643,561],[653,560],[665,560]],[[617,605],[634,605],[643,602],[643,561],[650,554]],
+ // Hostel gates and the diagonal wings enclosing the two lawns.
+ [[654,845],[634,844],[570,844]],[[654,845],[682,844],[751,844]],
+ [[654,903],[676,918],[719,923],[773,922],[814,914]],[[653,965],[678,965],[681,959]],
+ [[454,745],[479,770],[484,836],[483,916],[504,967]],[[484,836],[507,844]],
+ [[844,748],[824,771],[821,819],[825,879]],[[894,688],[916,668],[930,668]],
+ [[716,666],[727,693],[754,706],[769,700]],[[716,666],[727,641],[753,634],[765,640]],
+ [[716,713],[694,724],[654,724],[623,723],[555,720],[493,731],[454,745]],
+ [[450,607],[492,621],[537,631],[552,669],[555,720]],
+ // Guest House, park, quarters and southern residences.
+ [[453,662],[432,651],[388,644],[333,651],[328,692],[353,727],[349,741]],
+ [[388,644],[388,655]],[[451,679],[438,679],[433,682]],[[450,697],[436,697]],[[451,547],[434,551]],
+ [[349,741],[333,766],[329,795],[367,822]],[[333,766],[365,761],[409,767]],
+ [[329,795],[365,804],[407,791]],[[454,883],[406,893],[356,895],[310,884],[310,822]],
+ [[362,956],[336,974],[324,1008],[327,1069],[391,1069]],
+ [[324,1008],[368,1010],[410,1023],[460,1043]],[[391,1069],[432,1084],[471,1109]],
+ [[604,965],[604,957],[572,957]],[[603,1060],[585,1084]],
+ [[499,1146],[488,1184],[462,1242],[500,1269],[536,1231]],
+ [[659,1122],[703,1153],[730,1172],[724,1213],[646,1202]],
+ [[590,1365],[565,1398],[541,1441],[508,1482],[485,1517]],
+ [[480,1449],[503,1457],[508,1482]],[[416,1432],[442,1468],[457,1504],[485,1517]],
+ // Western running track, LICAI and outer edge of the playing fields.
+ [[198,824],[177,812],[152,815],[107,909],[62,1007],[6,1114],[-49,1237],[-95,1334],[-126,1409],[-168,1509],[-138,1555],[-45,1631],[45,1696],[154,1742],[221,1744],[289,1609],[322,1512],[336,1466]],
+ [[-95,1334],[-62,1308]], [[-126,1409],[-66,1415],[-104,1495],[-138,1555]],
+ [[-66,1415],[-82,1480],[-54,1566],[-10,1625],[83,1662],[154,1742]],
+ [[230,1522],[273,1544],[322,1512]],[[310,1306],[342,1332],[355,1379],[336,1466]],
+ [[139,950],[169,957],[215,952],[260,948]],[[112,1008],[170,1010],[170,1103],[170,1215],[81,1215],[1,1197]],
+ [[309,1121],[270,1140]],[[295,1080],[271,1109],[271,1213],[321,1224]]
 ];
 const stops=[
-[675,288,715,328],[649,466,650,410],[894,279,856,313],[734,502,796,484],[733,574,807,566],
-[1113,445,1107,400],[1218,473,1235,431],[557,496,557,551],[757,666,806,666],[653,666,606,673],
-[654,862,570,851],[654,816,752,842],[894,688,985,684],[599,1340,677,1388],[540,966,540,1020],
-[603,1015,657,1037],[654,956,688,976],[454,819,414,853],[296,1080,218,1140],[122,1439,50,1535],[...entryAt(-33,-1.95),...entryAt(0,-1.95)]
+[675,288,715,328],[633,463,621,444],[894,279,856,313],[707,491,745,487],[740,569,794,565],
+[1113,445,1107,400],[1154,409,1178,401],[665,560,633,560],[757,666,806,666],[653,666,606,673],
+[649,844,614,844],[660,844,705,844],[904,688,945,669],[610,1319,650,1346],[542,966,538,1020],
+[599,1032,631,1016],[654,956,688,976],[454,819,414,853],[309,1121,259,1140],[122,1439,50,1535],[...entryAt(-33,-1.95),...entryAt(0,-1.95)],
+[451,679,420,682],[407,791,363,782],[672,666,693,643],[654,930,646,942],
+[603,1060,543,1086],[256,1487,192,1604],[550,1203,506,1221],[445,1406,476,1467],
+[208,888,262,894],[998,420,1007,380],[311,591,338,533],[460,1043,390,1043],
+[844,688,900,688],[844,748,872,785]
 ];
-const shortNames=campusLabels.map((l,i)=>({5:'Research Park',15:'Sports Centre',19:'Sports Ground'})[i]||l.name);
+const shortNames=campusLabels.map((l,i)=>({5:'Research Park',7:'Girls’ Hostel',9:'Mess A & B',15:'SAC',25:'Tennis / Volleyball',32:'Staff Quarters'})[i]||l.name);
 const invPlan=(x,z)=>[715+(C*x-Q*z)/S,328+(Q*x+C*z)/S];
 const dist2d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),heading=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -399,7 +451,8 @@ function clearAt(x,y,pad=.78){
 }
 
 function clearLine(a,b,pad=.78){
- let n=Math.ceil(dist2d(a,b)/.77);
+ // Dense sampling protects the route against clipping the corners of narrow pillars.
+ let n=Math.ceil(dist2d(a,b)/.34);
  for(let k=1;k<=n;k++)if(!clearAt(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,pad))return false;return true
 }
 
@@ -467,14 +520,14 @@ function navigate(start,end,byRoad=true){
    while(k<list.length-1){
     let far=k+1,limit=Math.min(list.length-1,k+36);
     for(let j=limit;j>k+1;j--){
-     let a=list[k],b=list[j];if(!clearLine(a,b,.88))continue;
+     let a=list[k],b=list[j];if(!clearLine(a,b,.96))continue;
      if(byRoad&&j>k+5){let onRoad=true;
       for(let f=.14;f<1;f+=.14)if(weights[ix(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)]>26){onRoad=false;break}
       if(!onRoad)continue
      }
      far=j;break
     }
-    if(!clearLine(list[k],list[far],.72))return null;
+    if(!clearLine(list[k],list[far],.78))return null;
     if(dist2d(list[k],list[far])>.02)result.push(list[far]);k=far
    }
    return result
@@ -593,10 +646,12 @@ wing(859,293,32,13,2,0,'acad',true);wing(833,392,46,43,2,0,'acad',true);wing(835
 bridge(791,302,811,302,6,5.5);bridge(799,364,812,364,7,5.5);bridge(888,319,951,319,6,5.4);
 wing(944,331,54,16,3);wing(926,355,16,32,3);wing(965,355,14,32,3);wing(945,366,12,52,2);
 wing(1007,357,50,78,1,0,'shed',false,6.2);wing(875,419,39,54,1,0,'shed',false,5.5);
+wing(1015,598,10,17,1,0,'villa');wing(966,406,11,10,1,8,'shed');
 batch(redRoof,875,419,40,55,.32,6.17);batch(deep,875,419,3,33,.22,6.51);
 wing(1108,390,54,78,3,0,'ivory');wing(1078,391,6,17,2);wing(1139,391,8,15,2);
 batch(slab,1108,390,55,79,.34,11.84);
-wing(1238,433,143,44,3,28,'hostel');batch(offWhite,1238,433,144,45,.28,10.93,28*D2R);
+wing(1238,433,143,44,3,28,'hostel');
+for(const side of [-1,1])batch(offWhite,...local(1238,433,28*D2R,0,side*11.5),146,23.3,.25,11.47,28*D2R,null,side*.154);
 bridge(798,402,798,453,5,4.2);
 wing(798,486,17,70,3);wing(772,463,25,22,3);wing(772,509,26,22,3);wing(749,487,20,20,2);wing(819,467,25,32,2,0,'hall');wing(819,502,25,30,2,0,'hall');
 wing(797,571,10,77,2);for(const y of [552,588])wing(818,y,31,34,2,0,'hall');
@@ -613,12 +668,23 @@ wing(693,641,40,17,1,0,'villa');wing(691,700,39,15,1,0,'villa');
 // Recessed courts, diagonal hostel wings and south annex.
 
 function diamond(x,y,extension){
- around(x,y,123,123,12,3,0);
- for(let j=0;j<4;j++){let a=j*PI/2;wing(...local(x,y,a,23,23),46,19,3,j*90-45,'hostel');wing(...local(x,y,a,38,0),13,14,3,j*90,'hostel');bridge(...local(x,y,a,38,0),...local(x,y,a,57,0),6,5.9)}
+ for(let s of [-1,1]){
+  wing(x,y+s*55.5,123,12,3,0,'hostel');
+  for(let t of [-1,1])wing(x+s*55.5,y+t*27.25,12,44.5,3,0,'hostel');
+  for(let offset of [38,55.5]){
+   let u=x+s*offset;
+   batch(masonry,u,y,13,10,6.68,3.4,0,tones[1]);
+   batch(stoneEdge,u,y,14,10.6,.21,3.19);
+   batch(slab,u,y,13.4,10.5,.16,10.08);
+   for(let side of [-1,1])for(let floor of [4.3,7.5])
+    batch(windowM,u+side*6.54,y,.19,5,1.72,floor,0,windows[1]);
+  }
+ }
+ for(let j=0;j<4;j++){let a=j*PI/2;wing(...local(x,y,a,23,23),38,18,3,j*90-45,'hostel');if(j%2)wing(...local(x,y,a,38,0),13,14,3,j*90,'hostel');else batch(slab,x+Math.cos(a)*46,y,10,7,.32,3.24)}
  if(extension){wing(x,y+91,124,14,3,0,'hostel');for(let k of [-55,55])wing(x+k,y+73,13,23,3,0,'hostel');wing(x,y+103,14,10,2,0,'hostel')}
 }
 diamond(570,844,true);diamond(751,844,false);
-for(let z=847;z<904;z+=7)for(let x of [648,661]){batch(tin,x,z,6.8,6.4,.13,2.47,0,null,.13);post(x,z,.1,2.5)}
+for(let z=855;z<904;z+=7)for(let x of [648,661]){batch(tin,x,z,6.8,6.4,.13,2.47,0,null,.13);post(x,z,.1,2.5)}
 for(const y of [668,709])wing(986,y,97,18,8,0,'tower');
 wing(1023,688,19,23,8,0,'tower');wing(986,688,14,23,8,0,'tower');wing(948,688,11,23,7,0,'tower');
 for(const x of [941,971,1000,1030])for(const y of [659,718])batch(masonry,x,y,4.3,3.5,27.7,0,0,tones[3]);
@@ -634,14 +700,14 @@ wing(658,1045,34,49,1,0,'shed',false,8.7);wing(650,1012,62,16,2);
 for(let i=0;i<8;i++)batch(offWhite,658,1022+i*6.4,34.6,.55,.16,9.38);
 for(let i=0;i<3;i++)wing(499+i*6,1230-i*13,32,11,3,26,'villa');
 for(let s of [-1,1])around(...local(671,1395,.445,0,s*37),67,70,15,6,25.5);
-wing(634,1377,14,145,6,25.5,'tower');wing(609,1358,11,10,1,25,'villa');
+wing(634,1377,14,145,6,25.5,'tower',false,3.24);wing(609,1358,11,10,1,25,'villa');
 wing(476,1467,25,18,1,25,'shed');wing(482,1536,46,25,1,25,'shed');
 wing(302,1358,39,72,1,26,'shed');for(let i=-2;i<=2;i++)batch(slab,...local(302,1358,.454,0,i*13),39,3,.45,4.36,.454);
 // International Centre. The stepped east facade is aligned to the circular forecourt.
 wing(213,1126,58,285,5,0,'ivory');wing(127,1256,114,55,5,0,'ivory');
 wing(251,1144,18,245,4,0,'ivory');wing(222,1283,76,28,4,0,'ivory');
 wing(213,974,57,19,5,0,'ivory');
-for(let i=0;i<7;i++){batch(tin,227,1024+i*29,24,18,.42,19.35);batch(offWhite,260,1020+i*39,7,22,14,0)}
+for(let i=0;i<7;i++){batch(tin,227,1024+i*29,24,18,.42,19.35);if(i!==3)batch(offWhite,260,1027+i*38,4,4,14,0)}
 for(let s of [-1,1]){for(let i=0;i<18;i++)batch(stoneEdge,213+s*29,1004+15*i,1.52,2.08,18.8,.06)}
 {const p=plan(262,894);for(let i=0;i<4;i++){const r=sector(15+i*1.12,16.16+i*1.12,0,2*PI,0,.5+i*.39,slab);r.position.copy(p)}
 for(let j=0;j<24;j++){const a=j*PI/12;post(262+36*Math.cos(a),894+36*Math.sin(a),.46,5.7,0,stoneEdge)}
@@ -650,9 +716,6 @@ bridge(262,933,262,982,8,4.4);
 // Gate spans across the road, perpendicular to the entrance avenue.
 for(let i=0;i<11;i++){let v=i/11;batch(masonry,677+27*v,152+75*v,1.6,6,2.25,0,-.34,tones[1]);batch(stoneEdge,678+27*v,152+75*v,3,1.6,2.6,0,-.34)}
 
-const fences=[[[503,987],[581,987],[581,1117],[503,1117],[503,987]],[[499,988],[499,1051],[580,1051]]];
-for(let line of fences)for(let i=1;i<line.length;i++){let [x,y]=line[i-1],[X,Y]=line[i],n=Math.ceil(Math.hypot(X-x,Y-y)/9);for(let k=0;k<n;k++)post(x+(X-x)*k/n,y+(Y-y)*k/n,.055,2.67,0,metal);join(x,y,X,Y,.15,.075,2.62,metal)}
-for(let x of [524,560])for(let y of [993,1045]){let t=y===993?1:-1;post(x,y,.09,3.6,0,metal);batch(offWhite,x,y+t*1.8,3.5,.22,1.07,2.78);batch(redRoof,x,y+t*2.55,1.09,1.15,.12,2.95)}
 for(let [x,y] of [[495,982],[590,982],[495,1120],[590,1120],[88,1413],[290,1494],[-59,1593],[179,1735]]){post(x,y,.16,12,0,metal);batch(tin,x,y,3,.8,1.1,11.7)}
 for(let y of [-1,1]){let p=local(192,1604,.46,0,y*99);for(let j of [-1,1])post(...local(...p,.46,j*7.1,0),.075,2.52,0,offWhite);batch(offWhite,...p,14.45,.3,.14,2.45,.46)}
 // Landscape. Ground paint is generated locally so no satellite tiles are distributed.
@@ -664,6 +727,7 @@ function roadDist(x,y,lines,limit){for(const r of lines)for(let i=1;i<r.length;i
 
 function vacant(x,y,r){
  for(let p of stops){let a=heading(p,p.slice(2)),u=x-p[0],v=y-p[1],d=u*Math.cos(a)+v*Math.sin(a);if(d>-4&&d<Math.min(48,dist2d(p,p.slice(2)))&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<r+3.6)return false}
+ if((x>697&&x<854&&y>1286&&y<1472)||(x>578&&x<730&&y>627&&y<712)||(x>504&&x<818&&y>778&&y<908)||(x>674&&x<829&&y>461&&y<610))return false;
  if(!inSite(x,y)||Math.hypot(x-715,y-328)<74||Math.hypot(x-658,y-271)<27||Math.hypot(x-258,y-894)<40||(x>723&&x<827&&y>611&&y<731)||Math.hypot(x-929,y-680)<17||roadDist(x,y,[highway],18))return false;
  if(Math.hypot(x-50,y-1533)<119||(x>490&&x<596&&y>980&&y<1126)||(x>61&&x<297&&y>1290&&y<1465))return false;
  const [u,v]=local(0,0,-.46,x-192,y-1604);if(Math.abs(u)<89&&Math.abs(v)<130)return false;
@@ -695,6 +759,9 @@ for(let i=woods.length-1;i>=0;i--){
 const updateEntrance=window.buildEntrance({
  T,scene,at:entryAt,plan,S,ROT,angle:entryAngle,obstacle,tex,lin,woods,groveColors,blobGeos
 });
+const district=window.buildDistricts({T,S,ROT,M,PI,local,plan,batch,post,join,obstacle,roadDist,
+ routes,walks,cityPaths,outside,woods,blocked,entryLocal,tex,lin,inst,add,tones,masonry,windowM,
+ stoneEdge,shadeM,slab,metal,tin,offWhite,deep,redRoof,cream,cool,pv,heading,dist2d,scene});
 const crowns=[],stems=[];
 for(let [x,y,s,c] of woods){
  const p=plan(x,y),h=3.53*s,r=2.73*s;stems.push([p.x,p.z,h,s]);
@@ -781,6 +848,7 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
   turn(x,y,a,()=>{g.fillStyle='#a6977c';g.fillRect(-w/2,-d/2,w,d);g.fillStyle='#c9b897';for(let i=0;i<w-4;i+=6)g.fillRect(i-w/2+3,-d/2,.47,9)})
  }
  for(const [x,y,w,d,a] of blocked)turn(x,y,a,()=>{g.fillStyle='#ad956f';g.fillRect(-w-2,-d-2,2*w+4,2*d+4);g.fillStyle='rgba(54,33,23,.3)';g.fillRect(-w-1,-d-1,2*w+2,2*d+2)});
+ district.ground(g,stroke,area,turn,blotch);
  for(const line of walks.concat(paths))stroke(line,'#c4ae8e',5.4);
  for(const [col,sz] of [['#ae9772',16],['#d8be97',12.6],['#585858',10]])for(const r of routes.slice(1))stroke(r,col,sz);
  stroke(approach.slice(3),'#d8c29d',24);stroke(approach.slice(3),'#777571',20);
@@ -805,6 +873,7 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
   for(let k of [-1,1]){g.strokeRect(-37,k*99,74,-k*31);g.strokeRect(-17,k*99,34,-k*10)}});
  for(let x of [524,560])turn(x,1019,0,()=>{g.fillStyle='#456c72';g.fillRect(-18,-32,36,64);g.fillStyle='#b06248';g.fillRect(-14,-27,28,54);g.strokeStyle='#f6e5ca';g.lineWidth=.48;g.strokeRect(-14,-27,28,54);g.strokeRect(-14,0,28,0);g.beginPath();g.arc(0,0,3.6,0,2*PI);g.stroke();for(let s of [-1,1]){g.fillStyle='#50767a';g.fillRect(-5,s*27,10,-s*11);g.strokeRect(-5,s*27,10,-s*11);g.beginPath();g.arc(0,s*23,12.4,s===1?PI:0,s===1?2*PI:PI);g.stroke()}});
  g.fillStyle='#5d8181';g.fillRect(504,1052,37,65);g.fillStyle='#bd9366';g.fillRect(541,1052,39,65);g.strokeStyle='#f3deb9';g.lineWidth=.65;for(let x of [508,546]){g.strokeRect(x,1058,28,52);g.strokeRect(x,1084,28,0)}
+ district.finish(g,stroke,area,turn,blotch);
  for(const [x,y,s] of woods){let r=9*s,grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(27,38,17,.76)');grad.addColorStop(1,'rgba(33,49,21,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}
  g.restore();stroke(outside,'#aa8e68',2,true);
  const strip=(pts,c,w)=>stroke(pts.map(([x,z])=>entryAt(x,z)),c,w/S);
@@ -877,6 +946,12 @@ patch.material.onBeforeCompile=sh=>{
  sh.uniforms.tar={value:asphaltTex};
  sh.fragmentShader='uniform sampler2D detail, turf, tar;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   vec3 baseTint=diffuseColor.rgb;
+  float pavingMask=smoothstep(.052,.13,baseTint.r-baseTint.g)*smoothstep(.205,.4,baseTint.g);
+  vec2 flags=vUv*vec2(3627.,5672.);
+  float detailFade=1.-smoothstep(.08,.47,max(fwidth(flags.x),fwidth(flags.y)));
+  flags.x+=.5*mod(floor(flags.y),2.);
+  float mortar=smoothstep(.432,.5,max(abs(fract(flags.x)-.5),abs(fract(flags.y)-.5)));
+  diffuseColor.rgb*=1.-pavingMask*detailFade*mortar*.28;
   vec2 xy=vUv*1124.43;
   float blades=smoothstep(.002,.045,baseTint.g-baseTint.r);
   float roadMask=(1.-smoothstep(.012,.042,abs(baseTint.r-baseTint.g)))*(1.-smoothstep(.15,.24,baseTint.r));
@@ -918,7 +993,9 @@ const skyReflection={value:new T.Color()};
 windowM.onBeforeCompile=sh=>{
  sh.uniforms.skyReflection=skyReflection;
  sh.vertexShader='varying vec2 glassUV; varying vec3 glassPos, glassNormal;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  glassUV=uv;
+  vec2 paneSize=vec2(length(instanceMatrix[0].xyz)*abs(normal.z)+length(instanceMatrix[2].xyz)*abs(normal.x),length(instanceMatrix[1].xyz));
+  vec2 panes=max(vec2(1.),floor(paneSize/vec2(2.48,3.68)+.5));
+  glassUV=fract(uv*panes);
   glassPos=(instanceMatrix*vec4(position,1.)).xyz;
   glassNormal=normalize(mat3(instanceMatrix)*normal);`);
  sh.fragmentShader='uniform vec3 skyReflection; varying vec2 glassUV; varying vec3 glassPos, glassNormal;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -941,7 +1018,7 @@ for(let i=0;i<stops.length;i++){
  if(i===0||i===20)continue;
  let [x,y,u,v]=stops[i],a=Math.atan2(v-y,u-x);
  for(let d of [9,13,17,21,25]){let q=local(x,y,a,d,6.4);
-  if(!clearAt(...q,2.2)||roadDist(...q,routes,5.8)||roadDist(...q,cityPaths.slice(routes.length),2.5))continue;
+  if(roadDist(...q,walks,4.5)||!clearAt(...q,2.2)||roadDist(...q,routes,5.8))continue;
   const m=new T.MeshStandardMaterial({map:tex(768,192,(g,w,h)=>{
     g.fillStyle='#702f20';g.fillRect(0,0,w,h);g.fillStyle='#f6e7c5';g.fillRect(0,0,16,h);
     g.font='bold 31px sans-serif';g.fillText('L N M I I T   /   J A I P U R',47,54);
@@ -1434,7 +1511,13 @@ const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height
  lines([[entryAt(6,0),entryAt(13,0)]],'#78884a',3);
  lines([[entryAt(0,-7.8),entryAt(0,7.8)]],'#964b38',5);
  g.save();g.translate(192,1604);g.rotate(.46);g.fillStyle='#799757';g.fillRect(-72,-110,144,220);g.strokeStyle='#fff5db';g.lineWidth=2;g.strokeRect(-60,-99,120,198);g.strokeRect(-60,0,120,0);g.restore();
- g.fillStyle='#659799';g.fillRect(503,987,74,64);g.fillStyle='#cc9f66';g.fillRect(503,1051,74,66);
+ g.fillStyle='#659799';g.fillRect(503,987,77,64);g.fillRect(503,1051,38,66);
+ g.fillStyle='#cc9f66';g.fillRect(541,1051,39,66);
+ g.strokeStyle='#fff5db';g.lineWidth=1;
+ for(const x of [524,560])g.strokeRect(x-14,992,28,54);
+ g.strokeRect(512,1062,21,45);
+ for(const y of [1070,1100])g.strokeRect(544,y-8.45,34,16.9);
+ for(const [x,y,a,w] of district.walls)lines([[local(x,y,a,-w/2,0),local(x,y,a,w/2,0)]],'#9b785d',1.9);
  g.strokeStyle='#935031';g.lineWidth=8;g.beginPath();g.arc(744,668,71,-.56,.68);g.stroke();
  for(let [x,y,w,h,a] of blocked){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#ab5f42';g.fillRect(-w,-h,w*2,h*2);g.restore()}
  for(let [x,y,r,c] of [[715,328,52,'#a05a40'],[715,328,41,'#f2dcc0'],[715,328,14,'#ba916d'],[660,272,10,'#508a93'],[50,1533,108,'#8baa67'],[50,1533,12,'#dbbb86'],[262,894,39,'#a77558'],[262,894,31,'#e5cea8']]){
@@ -1477,7 +1560,7 @@ function selectDest(i){
 function filterPlaces(){
  let f=$('findPlace').value.toLowerCase().replace(/\s/g,'');
  let list=$('placeList');list.replaceChildren();
- for(let i of stops.map((_,i)=>i).filter(i=>(campusLabels[i].name+' '+(['circle','library','academic','lh','lt','rep','gh','','oat','mess','','','','','court','sac','health','faculty','ic','field','gate'][i])).toLowerCase().replace(/\s/g,'').includes(f)).sort((a,b)=>dist2d(pos(),stops[a])-dist2d(pos(),stops[b]))){
+ for(let i of stops.map((_,i)=>i).filter(i=>(campusLabels[i].name+' '+(['circle','library','academic','lh','lt','rep','gh extension girls hostel extension','gh girls hostel','oat','mess a mess b','','','','mess c','court','sac sports gym','health','faculty','ic international centre ai','field cricket','gate','guesthouse','playground children','cafeteria shops plaza','mandir hanumanji','courts','field soccer','housing','fire','ai centre','peb','running cycling','housing','parking','water'][i])).toLowerCase().replace(/\s/g,'').includes(f)).sort((a,b)=>dist2d(pos(),stops[a])-dist2d(pos(),stops[b]))){
  let b=document.createElement('button');b.dataset.loc=i;b.textContent=campusLabels[i].name;
  let unit=document.createElement('span');unit.textContent=distanceText(dist2d(pos(),stops[i])*S);b.appendChild(unit);b.onclick=()=>selectDest(i);list.appendChild(b)
  }
@@ -1626,7 +1709,7 @@ function updateWalkCamera(jog){
 // Suppress pins behind unrelated buildings. The last part of a sight line may enter its own landmark.
 
 function obstructedView(here,end,i){
- let dist=dist2d(here,end),exit=[46,32,65,36,32,40,62,75,37,42,77,77,55,88,43,33,16,52,135,134,12][i];
+ let dist=dist2d(here,end),exit=[46,32,65,36,32,40,62,75,37,42,77,77,55,88,43,33,16,52,135,134,12,51,45,29,10,43,110,40,19,39,44,12,54,32,27][i];
  let dx=(end[0]-here[0])/dist,dy=(end[1]-here[1])/dist;
  for(let [x,y,w,h,a] of blocked){
   const rx=x-here[0],ry=y-here[1],t=dx*rx+dy*ry;
@@ -1703,10 +1786,25 @@ function frame(now){
 }
 document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.detail);notifyWalk(campusLabels[e.detail].name)});
 {
- if(location.hash==='#walk'||location.hash==='#gate-walk'){if(location.hash==='#gate-walk')go('20',true);enterWalk();walkFrame(performance.now())}else{render(0);dirty=0}
- requestAnimationFrame(frame);status.remove();document.getElementById('startHere').disabled=false;document.getElementById('returnCampus').disabled=false
+ // The same public link works at startup and when changing hash in an open tour.
+ function applyCampusLink(initial=false){
+  const hash=location.hash;
+  const stopsByHash={'#gh':7,'#gh-extension':6,'#gate-walk':20};
+  if(stopsByHash[hash]!==undefined){
+   const index=stopsByHash[hash];
+   go(String(index),true);enterWalk();notifyWalk(campusLabels[index].name)
+  }else if(hash==='#walk')enterWalk();
+  else if(hash==='#gate'&&!initial)go('20');
+  if(initial){
+   if(walking)walkFrame(performance.now());
+   else{render(0);dirty=0}
+  }
+  fresh()
+ }
+ applyCampusLink(true);
+ requestAnimationFrame(frame);status.remove();document.getElementById('startHere').disabled=false;document.getElementById('returnCampus').disabled=false;
+ addEventListener('hashchange',()=>applyCampusLink())
 }
-addEventListener('hashchange',()=>{if(location.hash==='#walk')enterWalk();else if(location.hash==='#gate')go('20');else if(location.hash==='#gate-walk'){go('20',true);enterWalk()}fresh()});
 })().catch(error=>{
  console.error('Campus initialization failed',error);
  const el=id=>document.getElementById(id);

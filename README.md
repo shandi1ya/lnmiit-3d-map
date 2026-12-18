@@ -2,10 +2,6 @@
 
 A student-built virtual tour of the LNM Institute of Information Technology in Jaipur. Explore the campus from above, switch to a north-up plan or walk between 21 landmarks.
 
-## Run locally
-
-From the repository root, run `python3 -m http.server 8000 --directory public` and open [localhost:8000](http://localhost:8000). All runtime assets are local, including Three.js r128. No install, API key or map tile service is required.
-
 ## Deploy on Vercel
 
 Import this repository into Vercel and keep the root directory at the repository root. Use the **Other** preset. The included `vercel.json` publishes `public` without an install or build command. Deploy the default branch. Share the deployment URL, or append `/#plan` for the interactive plan and `/#walk` for the on-foot tour.

@@ -1,0 +1,54 @@
+assert.strictEqual(campusLabels.length,21);
+assert.strictEqual(stops.length,21);
+for(let mode of ['noon','grey','gold','noon'])setLight(mode);
+for(let k of ['map','campus','drone','aerial','eye']){go(k,true);render(1);assert(Number.isFinite(camera.position.x))}
+for(let mesh of [fringe,forks,crownBatch]){
+ assert(mesh.count>0);
+ assert(mesh.instanceMatrix.array.every(Number.isFinite))
+}
+for(let mat of [patch.material,windowM,masonry]){
+ let shader={...T.ShaderLib.standard,uniforms:{}};
+ mat.onBeforeCompile(shader);
+ assert(shader.fragmentShader!==T.ShaderLib.standard.fragmentShader)
+}
+let ts=performance.now();let tick=(n=1)=>{for(let i=0;i<n;i++)frame(ts+=16)};
+if(!walking)enterWalk();
+tick(2);let origin=pos();
+const evt=(name,data)=>canvas.handlers[name].at(-1)({type:name,pointerId:3,button:0,clientX:570,clientY:420,preventDefault(){},...data});
+canvas.setPointerCapture=()=>{};pad.setPointerCapture=()=>{};
+evt('wheel',{deltaY:-150,deltaX:0,deltaMode:0});tick(95);assert(dist2d(origin,pos())>4);console.log('trackpad',dist2d(origin,pos())*S);
+let startYaw=yaw;evt('pointerdown',{});evt('pointermove',{clientX:667});evt('pointerup',{});tick(35);assert(yaw>startYaw);console.log('look',yaw-startYaw);
+jumpTo(0);tick(4);evt('pointerdown',{clientX:650,clientY:528});evt('pointerup',{clientX:650,clientY:528});assert(trip);tick(500);console.log('point walk',pos());assert(dist2d(pos(),origin)>4&&!trip);
+jumpTo(0);pad.onpointerdown({pointerId:6,clientX:190,clientY:12});tick(60);pad.onpointerup({pointerId:6});assert(!thumb&&dist2d(pos(),origin)>2);console.log('stick',pos());openSheet(0);$('findPlace').value='sac';filterPlaces();assert(sel===15);$('walkTo').onclick();tick(70);$('pauseTrip').onclick();assert(trip.paused);let frozen=pos();tick(25);assert(dist2d(frozen,pos())===0);$('pauseTrip').onclick();tick(60);assert(dist2d(frozen,pos())>2);endTrip();console.log('search, pause, resume passed');
+for(let a of [.44,1.55,2.1]){camera.aspect=a;walkResize();for(let i=0;i<21;i++){jumpTo(i);tick(3);assert(clearAt(wx,wy));let center=plan(...stops[i].slice(2),2).project(camera);assert(Math.abs(center.x)<1&&Math.abs(center.y)<1&&center.z<1);cameraMode();tick();let toe=player.localToWorld(new T.Vector3()).project(camera);if(player.visible&&toe.y< -1)console.log('foot clipped',i,a,toe.y);cameraMode();tick()}}
+leaveWalk();tick(2);for(let {o,count} of localBatches)assert(o.count===count);
+console.log('21 viewpoints checked at three aspect ratios');
+clearTimeout(noticeTimer);
+function key(code,down=true){
+ for(let fn of events[down?'keydown':'keyup'])fn({code,target:{closest:()=>false},preventDefault(){}})
+}
+let clock=performance.now();function frames(n){for(let i=0;i<n;i++){clock+=16;frame(clock)}}
+enterWalk();frames(3);let start=pos();
+key('ArrowUp');frames(180);key('ArrowUp',false);frames(60);console.log('arrow movement',start,pos(),camera.position.toArray());assert(dist2d(start,pos())>6);
+key('KeyC');frames(5);assert(player.visible);console.log('camera',camera.position.toArray(),'feet screen',player.localToWorld(new T.Vector3()).project(camera).toArray());
+key('KeyM');assert(sheet.open);console.log('directory entries',$('placeList').children.length);sel=10;$('jump').onclick();frames(3);assert(dist2d(stops[10],pos())<1);
+key('KeyH');assert(sheet.open);sheet.close();
+key('Escape');frames(3);assert(!walking&&!sight.visible);enterWalk();frames(5);
+console.log('mode switches passed');
+let checked=0,badTrips=0,intersects=0,fails=[];
+for(let i=0;i<21;i++)for(let j=0;j<21;j++)if(i!==j){
+ jumpTo(i);startTrip(stops[j].slice(0,2),j);
+ let n=0,clashes=0;
+ while(trip&&n++<13000){advance(.10,clock+=100);if(!clearAt(wx,wy,.77))clashes++}
+ if(trip||dist2d(pos(),stops[j])>.02||clashes){fails.push([i,j,clashes,n]);badTrips++}checked++
+}
+for(let [i,line] of routes.entries())for(let j=1;j<line.length;j++){
+ if(!clearLine(line[j-1],line[j])){console.log('road obstruction',i,j);intersects++}
+}
+console.log('results',checked,'failed',badTrips,JSON.stringify(fails.slice(0,20)),'road issues',intersects);
+clearTimeout(noticeTimer)
+
+assert.strictEqual(checked,420);
+assert.strictEqual(badTrips,0);
+assert.strictEqual(intersects,0);
+for(const line of cityPaths)for(let j=1;j<line.length;j++)assert(clearLine(line[j-1],line[j]));

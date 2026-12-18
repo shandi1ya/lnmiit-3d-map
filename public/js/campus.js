@@ -285,14 +285,24 @@ mark('Medical Centre',688,976,6,65,-119,2);
 mark('Faculty Housing',386,845,10,106,55,2);
 mark('International Centre',213,1142,23,216,-135,1);
 mark('Cricket & Football Ground',112,1564,3,263,-67,0);
-mark('Main Entrance',592,35,6,104,136,2);
+mark('Main Entrance',592,35,8.7,104,136,2);
+// Gate origin in the north-up site grid. Use the same frame for the
+// forecourt mesh, surface markings, walkable extent and visitor viewpoint.
+const entryAngle=.417;
+const entryAt=(x,z)=>local(592,35,entryAngle,x/S,z/S);
+const entryLocal=(x,y)=>local(0,0,-entryAngle,(x-592)*S,(y-35)*S);
+const entryEye=(x,z,h)=>plan(...entryAt(x,z),h);
+const approach=[entryAt(-45.5,0),entryAt(-30,0),entryAt(-12,0),entryAt(0,0),
+ entryAt(12,0),[630,55],[642,66],[651,79],[657,92],[660,104],[661,125],[660,150],[660,187],[661,220],[661,247]];
+const apron=[[-45.6,-8.4],[-42,-6.9],[-37,-6.32],[-5,-6.32],[0,-4.54],[0,4.54],
+ [-5,6.32],[-37,6.32],[-42,6.9],[-45.6,8.4]].map(p=>entryAt(...p));
 // A common north-up local grid across the three overlapping campus views.
 // +x east, +y south. The inlay, fountain and hostel courts are registration points.
 const outside=[[510,-13],[596,21],[673,67],[822,137],[955,210],[1048,274],[1182,338],[1317,403],[1360,465],[1289,521],[1133,622],[1016,742],[890,858],[831,923],[773,981],[770,987],[863,1016],[871,1154],[854,1252],[905,1353],[877,1465],[850,1538],[839,1715],[606,1814],[423,1811],[101,1796],[-38,1699],[-218,1539],[-157,1371],[-78,1203],[39,969],[131,783],[258,515],[369,273]];
-const highway=[[601,-184],[596,-147],[589,-124],[567,-78],[514,-4],[472,82],[324,389],[204,645],[114,826],[21,1012],[-104,1275],[-211,1512],[-282,1663]];
+const highway=[[453,-197],[503,-166],[518,-154],[531,-139],[538,-120],[539,-103],[535,-77],[526,-44],entryAt(-45.5,0),entryAt(-45.5,46),[463,111],[324,389],[204,645],[114,826],[21,1012],[-104,1275],[-211,1512],[-282,1663]];
 const routes=[
  // Main gate and divided avenue.
- [[524,4],[550,15],[573,26],[592,35],[612,45],[630,59],[642,71],[653,87],[660,104],[661,125],[660,150],[660,187],[661,220],[661,247]],
+ [entryAt(-43,-2.32),entryAt(-10,-2.32),entryAt(0,-2.32),entryAt(11,-2.32),...approach.slice(5)],
  // Western road, continuing past the family park and staff quarters.
  [[660,169],[637,179],[601,183],[571,190],[546,201],[520,218],[501,239],[486,264],[475,291],[469,324],[468,365],[463,415],[455,455],[452,501],[451,547],[450,607],[453,662],[454,745],[454,819],[454,883],[457,924],[464,964],[463,1009],[460,1043],[462,1080],[471,1109],[482,1130],[499,1146],[526,1163],[561,1182],[602,1203],[615,1208],[646,1202],[665,1165],[659,1122]],
  // Perimeter access, workshop junction, and hostel lane.
@@ -352,14 +362,14 @@ const walks=[
  [[256,1487],[230,1522],[199,1584]],[[122,1439],[108,1489],[91,1534]],
  [[321,1224],[353,1202],[418,1195],[490,1169]],[[445,1406],[425,1375],[396,1352],[361,1342],[310,1306]],
  [[1156,399],[1153,432],[1170,449],[1218,473]],[[1153,432],[1120,446],[1070,443],[1027,448]],
- [[566,23],[553,59],[543,86],[520,144],[463,264],[419,363],[311,591],[259,710],[198,824]],
+ [entryAt(5,2.32),entryAt(5,12),entryAt(4,31),entryAt(3,39),[520,144],[463,264],[419,363],[311,591],[259,710],[198,824]],
  [[912,198],[884,211],[875,248],[878,279]]
 ];
 const stops=[
 [675,288,715,328],[649,466,650,410],[894,279,856,313],[734,502,796,484],[733,574,807,566],
 [1113,445,1107,400],[1218,473,1235,431],[557,496,557,551],[757,666,806,666],[653,666,606,673],
 [654,862,570,851],[654,816,752,842],[894,688,985,684],[599,1340,677,1388],[540,966,540,1020],
-[603,1015,657,1037],[654,956,688,976],[454,819,414,853],[296,1080,218,1140],[122,1439,50,1535],[627,57,592,35]
+[603,1015,657,1037],[654,956,688,976],[454,819,414,853],[296,1080,218,1140],[122,1439,50,1535],[...entryAt(-33,-1.95),...entryAt(0,-1.95)]
 ];
 const shortNames=campusLabels.map((l,i)=>({5:'Research Park',15:'Sports Centre',19:'Sports Ground'})[i]||l.name);
 const invPlan=(x,z)=>[715+(C*x-Q*z)/S,328+(Q*x+C*z)/S];
@@ -379,6 +389,11 @@ function clearAt(x,y,pad=.78){
  let objects=ob.get(bin(x,y));if(objects)for(const o of objects){
  let u=x-o.x,v=y-o.y;
  if(o.round?u*u+v*v<(o.w+pad)**2:Math.abs(o.c*u+o.s*v)<o.w+pad&&Math.abs(o.c*v-o.s*u)<o.h+pad)return false
+ }
+ if(x>375&&x<750&&y<179){
+  const [u,v]=entryLocal(x,y);
+  if(u>=-50&&u<9&&v>-27&&v<52)return true;
+  if(u<0&&v>=-27&&v<52)return false
  }
  return x>-250&&x<1370&&y>1&&y<1837&&inSite(x,y)
 }
@@ -414,11 +429,11 @@ function buildObstacles(){
  for(let j=0;j<76;j++)disc(262+36*Math.cos(j*PI/38),894+36*Math.sin(j*PI/38),3.7);
  for(let i=0;i<64;i++){let a=-.56+1.24*i/63;disc(744+71*Math.cos(a),668+71*Math.sin(a),6.8)}
  obstacle(740,668,5,18.5);
- for(let [x,y] of [[586,47],[598,23]])obstacle(x,y,1.6,2,.44);
+
  for(let p of stops){let t=toClear(p);if(t){p[0]=t[0];p[1]=t[1]}}
 }
 // Weighted A* with metre-size cells. Prefer the paved network and keep exact wall tests for every shortcut.
-const gridW=830,gridH=922,NN=gridW*gridH,ix=(x,y)=>Math.round((x+260)*.5)+gridW*Math.round(y*.5),xy=i=>[(i%gridW)*2-260,Math.floor(i/gridW)*2];
+const gridW=830,gridH=972,NN=gridW*gridH,ix=(x,y)=>Math.round((x+260)*.5)+gridW*Math.round((y+100)*.5),xy=i=>[(i%gridW)*2-260,Math.floor(i/gridW)*2-100];
 const weights=new Uint8Array(NN).fill(62),passable=new Uint8Array(NN),gs=new Float32Array(NN),parentOf=new Int32Array(NN);
 
 function weightSpot(x,y,r,c){
@@ -634,7 +649,7 @@ let rim=sector(18.6,20.3,0,2*PI,5.65,.65,stoneEdge);rim.position.x=p.x;rim.posit
 bridge(262,933,262,982,8,4.4);
 // Gate spans across the road, perpendicular to the entrance avenue.
 for(let i=0;i<11;i++){let v=i/11;batch(masonry,677+27*v,152+75*v,1.6,6,2.25,0,-.34,tones[1]);batch(stoneEdge,678+27*v,152+75*v,3,1.6,2.6,0,-.34)}
-wing(573,49,15,11,1,26,'villa');for(let p of [[586,47],[598,23]])batch(masonry,...p,3,4,5.4,0,.44,tones[1]);join(586,47,598,23,4.6,.65,5.16,stoneEdge);
+
 const fences=[[[503,987],[581,987],[581,1117],[503,1117],[503,987]],[[499,988],[499,1051],[580,1051]]];
 for(let line of fences)for(let i=1;i<line.length;i++){let [x,y]=line[i-1],[X,Y]=line[i],n=Math.ceil(Math.hypot(X-x,Y-y)/9);for(let k=0;k<n;k++)post(x+(X-x)*k/n,y+(Y-y)*k/n,.055,2.67,0,metal);join(x,y,X,Y,.15,.075,2.62,metal)}
 for(let x of [524,560])for(let y of [993,1045]){let t=y===993?1:-1;post(x,y,.09,3.6,0,metal);batch(offWhite,x,y+t*1.8,3.5,.22,1.07,2.78);batch(redRoof,x,y+t*2.55,1.09,1.15,.12,2.95)}
@@ -672,6 +687,14 @@ for(const line of [...routes,outside.concat([outside[0]])])for(let j=1;j<line.le
  }}
 for(let i=0;i<7;i++)for(let j=0;j<5;j++)grove(718+i*13+j*3,1103+j*16+i*4,.83);
 for(let [x,y] of [[641,341],[635,307],[614,363],[597,323],[618,276],[647,221],[669,236],[706,250],[743,237],[768,222],[750,427],[679,453],[571,400],[641,451],[703,485],[931,405],[896,474],[691,546],[622,467]]){let p=plan(x,y);tree(p.x,p.z,1.2+.6*rnd())}
+// Replace scattered trees around the approach with planted rows.
+for(let i=woods.length-1;i>=0;i--){
+ const [x,z]=entryLocal(...woods[i]);
+ if(x<12&&x>-68&&z>-42&&z<55)woods.splice(i,1)
+}
+const updateEntrance=window.buildEntrance({
+ T,scene,at:entryAt,plan,S,ROT,angle:entryAngle,obstacle,tex,lin,woods,groveColors,blobGeos
+});
 const crowns=[],stems=[];
 for(let [x,y,s,c] of woods){
  const p=plan(x,y),h=3.53*s,r=2.73*s;stems.push([p.x,p.z,h,s]);
@@ -740,7 +763,11 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  function area(r,c){stroke(r,c,0,true,true)}
  function blotch(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*PI);g.fill()}
  function turn(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);fn();g.restore()}
- stroke(highway,'#c0ae87',31);stroke(highway,'#706858',18);
+ // Cropland, dusty tracks and roadside clearing opposite the college.
+ area([[263,-138],[409,-125],[500,-56],[478,7],[404,38],[273,-35]],'#80824b');
+ area([[405,-32],[506,4],[467,76],[427,113],[336,66]],'#b7945c');
+ stroke([[398,-68],[425,-36],[515,-9],[566,-21],[609,-77],[681,-56],[790,28]],'#c3a477',7);
+ stroke(highway,'#c0ae87',29);stroke(highway,'#676663',14);
  area(outside,'#818654');g.save();g.clip();blot(g,1440,1850,1800,8,86,['66,94,47','113,124,67','159,133,83','155,149,93','111,116,63'],.63);
  area([[710,146],[606,205],[589,303],[597,395],[646,383],[687,257]],'#7d894d');
  area([[661,449],[734,451],[725,604],[658,598]],'#828c4a');
@@ -755,12 +782,11 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  }
  for(const [x,y,w,d,a] of blocked)turn(x,y,a,()=>{g.fillStyle='#ad956f';g.fillRect(-w-2,-d-2,2*w+4,2*d+4);g.fillStyle='rgba(54,33,23,.3)';g.fillRect(-w-1,-d-1,2*w+2,2*d+2)});
  for(const line of walks.concat(paths))stroke(line,'#c4ae8e',5.4);
- for(const [col,sz] of [['#ae9772',16],['#d8be97',12.6],['#585858',10]])for(const r of routes)stroke(r,col,sz);
- stroke(routes[0],'#d8c29d',24);stroke(routes[0],'#565658',20);
+ for(const [col,sz] of [['#ae9772',16],['#d8be97',12.6],['#585858',10]])for(const r of routes.slice(1))stroke(r,col,sz);
+ stroke(approach.slice(3),'#d8c29d',24);stroke(approach.slice(3),'#777571',20);
  // Faded centre dashes along the wider stretches of the approach roads.
  g.save();g.setLineDash([4.3,5.6]);
- for(const i of [0,1,2]){
-  const road=i===0?routes[i].slice(0,10):routes[i];
+ for(const road of [routes[1],routes[2]]){
   stroke(road,'rgba(248,239,208,.8)',.32)
  }
  g.restore();
@@ -780,19 +806,25 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  for(let x of [524,560])turn(x,1019,0,()=>{g.fillStyle='#456c72';g.fillRect(-18,-32,36,64);g.fillStyle='#b06248';g.fillRect(-14,-27,28,54);g.strokeStyle='#f6e5ca';g.lineWidth=.48;g.strokeRect(-14,-27,28,54);g.strokeRect(-14,0,28,0);g.beginPath();g.arc(0,0,3.6,0,2*PI);g.stroke();for(let s of [-1,1]){g.fillStyle='#50767a';g.fillRect(-5,s*27,10,-s*11);g.strokeRect(-5,s*27,10,-s*11);g.beginPath();g.arc(0,s*23,12.4,s===1?PI:0,s===1?2*PI:PI);g.stroke()}});
  g.fillStyle='#5d8181';g.fillRect(504,1052,37,65);g.fillStyle='#bd9366';g.fillRect(541,1052,39,65);g.strokeStyle='#f3deb9';g.lineWidth=.65;for(let x of [508,546]){g.strokeRect(x,1058,28,52);g.strokeRect(x,1084,28,0)}
  for(const [x,y,s] of woods){let r=9*s,grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(27,38,17,.76)');grad.addColorStop(1,'rgba(33,49,21,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}
- g.restore();stroke(outside,'#aa8e68',2,true);g.restore();grain(g,w,h,160000,.23,2.5)
+ g.restore();stroke(outside,'#aa8e68',2,true);
+ const strip=(pts,c,w)=>stroke(pts.map(([x,z])=>entryAt(x,z)),c,w/S);
+ area([[-46,-24],[-1,-22],[-1,30],[-23,55],[-43,57]].map(p=>entryAt(...p)),'#c2a679');
+ stroke(highway.slice(0,12),'#686865',14);
+ g.save();g.setLineDash([5.2,7.4]);stroke(highway.slice(0,12),'#d6cbab',.28);g.restore();
+ for(let i=-6;i<=6;i++)strip([[-47.4+i*.51,-4],[-47.4+i*.51,-2]],'#d2ceba',.25);
+ for(let side of [-1,1]){
+  strip([[-37,7*side],[-2,7*side]],'#868448',1.9);
+  strip([[-29,13.6*side],[-1,13.6*side]],'#74793d',1.6)
+ }
+ area(apron,'#d8c4a5');
+ for(let x=-40;x<-4;x+=5.6)strip([[x,-6.3],[x,6.3]],'#b7a38a',.07);
+ strip([[.4,-4.4],[.4,4.4]],'#b19b80',2.7);
+ strip([[6,0],[13,0]],'#838b46',2.05);
+ stroke([[659,119],[660,162]],'#76844c',4.4);
+ for(const [x,z,r] of woods)if(yInEntry(x,z))blotch(x,z,r*4.1,'rgba(66,58,27,.19)');
+ function yInEntry(x,y){return y<93&&x>450&&x<637}
+ g.restore();grain(g,w,h,160000,.23,2.5)
 });
-// A permanent name plate facing approaching visitors.
-{
- const face=tex(1024,96,(g,w,h)=>{
-  g.fillStyle='#823c31';g.fillRect(0,0,w,h);
-  g.fillStyle='#fff3d5';g.font='bold 62px sans-serif';g.textAlign='center';
-  g.fillText('L N M I I T     •     J A I P U R',w/2,70,966);
- });
- const plate=new T.Mesh(new T.BoxGeometry(10.4,.90,.13),M({map:face}));
- plate.position.copy(plan(592,35,5.54)).add(delta(-2.23,-1.115));
- plate.lookAt(plan(572,25,5.54));add(plate)
-}
 const patch=new T.Mesh(new T.PlaneGeometry(mapL*S,mapL*S),M({map:fieldTex,roughness:1}));
 patch.rotation.order='YXZ';patch.rotation.y=ROT;patch.rotation.x=-PI/2;patch.position.copy(plan(mapO[0]+mapL/2,mapO[1]+mapL/2,-.018));add(patch,false);
 for(const [mat,items] of batches){
@@ -812,7 +844,7 @@ const streets=new T.Group();scene.add(streets);streets.visible=false;
 
 function streetBatch(g,m,items,fn){if(!items.length)return;const o=inst(g,m,items,fn);streets.add(o);return o}
 const paving=[],poles=[],zebras=[];
-for(let [li,l] of routes.entries())for(let j=1;j<l.length;j++){
+for(let [li,l] of [approach,...routes.slice(1)].entries())for(let j=li===0?5:1;j<l.length;j++){
  let a=l[j-1],b=l[j],len=dist2d(a,b),t=heading(a,b),wide=li===0?10.6:5.3;
  function sidePoint(i,d){return local(a[0],a[1],t,i,d)}
  for(let side of [-1,1]){
@@ -906,7 +938,7 @@ windowM.onBeforeCompile=sh=>{
 // Hand-set, double-sided street name boards with their own posts.
 const signs=[];
 for(let i=0;i<stops.length;i++){
- if(i===0)continue;
+ if(i===0||i===20)continue;
  let [x,y,u,v]=stops[i],a=Math.atan2(v-y,u-x);
  for(let d of [9,13,17,21,25]){let q=local(x,y,a,d,6.4);
   if(!clearAt(...q,2.2)||roadDist(...q,routes,5.8)||roadDist(...q,cityPaths.slice(routes.length),2.5))continue;
@@ -1153,6 +1185,10 @@ function view(k){
   }
   return {t,p:t.clone().addScaledVector(dir,d)}
  }
+ if(String(k)==='20'){
+  const distance=clamp(25/r,24,55);
+  return {p:entryEye(-distance,0,2.15),t:entryEye(0,0,4.04)}
+ }
  if(k==='aerial')return aim([6,46,80],[0,2,-6]);
  if(k==='eye')return aim([0,1.7,19],[0,3.2,-24]);
  if(k==='stair')return {p:polar(18.4,233*D2R,5.7),t:polar(20,292*D2R,2)};
@@ -1167,9 +1203,12 @@ function spinOn(v){controls.autoRotate=v;spin.setAttribute('aria-pressed',String
 function go(k,instant=false){if(walking)leaveWalk();
  spinOn(false);
  if(k==='0')k='aerial';currentView=k;
+ // Allow the arrival view to look up at the lintel. For overhead
+ // views keep orbiting above the ground as before.
+ controls.maxPolarAngle=String(k)==='20'?PI/2+.14:PI/2-.03;
  const v=view(k);press(viewButtons.map(a=>'v-'+a),'v-'+k);
  place.value=k==='aerial'?'0':viewButtons.includes(k)?'':k;
- if(innerWidth<640)collapse(true);
+ if(innerWidth<640||String(k)==='20')collapse(true);
  if(instant||reduce){camera.position.copy(v.p);controls.target.copy(v.t);controls.update();tween=null}
  else{const d=v.p.distanceTo(camera.position);tween={p0:camera.position.clone(),p1:v.p,t0:controls.target.clone(),t1:v.t,start:performance.now(),dur:Math.min(2050,860+d*1.24),h:Math.min(143,d*.22)}}
  fresh()
@@ -1214,7 +1253,8 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 // Keep full-resolution campus data for the aerial mode, but submit nearby instances only at eye level.
 const localBatches=[];
 scene.traverse(o=>{
- if(!o.isInstancedMesh||o.count<100)return;
+ // Entrance instances use gate-local coordinates and are culled together.
+ if(!o.isInstancedMesh||o.count<100||o.parent?.name==='LNMIIT entrance')return;
  const full=o.instanceMatrix.array.slice(),col=o.instanceColor?.array.slice(),count=o.count;
  const radius=o===fringe||o===forks?103:o===crownBatch?184:o.material===masonry||o.material===offWhite||o.material===slab?340:o.material===windowM||o.material===deep?201:190;
  localBatches.push({o,full,col,count,radius})
@@ -1379,13 +1419,20 @@ function tapGround(x,y){
  startTrip(goal,-1)
 }
 // Local north-up map and campus directory
-const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height=1850;
+const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height=1950;
 {
- const g=baseMap.getContext('2d');g.translate(270,20);g.lineCap=g.lineJoin='round';
+ const g=baseMap.getContext('2d');g.translate(270,120);g.lineCap=g.lineJoin='round';
  function lines(list,col,w,fill=false){g.strokeStyle=g.fillStyle=col;g.lineWidth=w;for(let line of list){g.beginPath();line.forEach(([x,y])=>g.lineTo(x,y));fill?g.fill():g.stroke()}}
  lines([outside],'#bfca98',2,true);lines([outside.concat([outside[0]])],'#91a074',3);
  for(let [x,y,r] of woods){g.fillStyle='#849b6755';g.beginPath();g.arc(x,y,5*r,0,2*PI);g.fill()}
- lines([highway],'#a8947a',17);lines(cityPaths,'#ffefbc',5.6);lines(routes,'#ac9778',14);lines(routes,'#fff9ec',10);lines([routes[0]],'#fff9ec',19);
+ lines([highway],'#a8947a',17);lines(walks,'#ffefbc',5.6);lines(routes.slice(1),'#ac9778',14);lines(routes.slice(1),'#fff9ec',10);lines([approach],'#fff9ec',20);
+ lines([apron],'#f3d9af',1,true);
+ for(const [x,z,w,d] of [[-31,49,7,5.5],[-26,-51,6.1,5.2],[-3.63,-11,2.75,2.66]]){
+  g.save();g.translate(...entryAt(x,z));g.rotate(entryAngle);
+  g.fillStyle='#ab5f42';g.fillRect(-w/(2*S),-d/(2*S),w/S,d/S);g.restore()
+ }
+ lines([[entryAt(6,0),entryAt(13,0)]],'#78884a',3);
+ lines([[entryAt(0,-7.8),entryAt(0,7.8)]],'#964b38',5);
  g.save();g.translate(192,1604);g.rotate(.46);g.fillStyle='#799757';g.fillRect(-72,-110,144,220);g.strokeStyle='#fff5db';g.lineWidth=2;g.strokeRect(-60,-99,120,198);g.strokeRect(-60,0,120,0);g.restore();
  g.fillStyle='#659799';g.fillRect(503,987,74,64);g.fillStyle='#cc9f66';g.fillRect(503,1051,74,66);
  g.strokeStyle='#935031';g.lineWidth=8;g.beginPath();g.arc(744,668,71,-.56,.68);g.stroke();
@@ -1399,7 +1446,7 @@ function drawMap(c,large=false){
  const g=c.getContext('2d'),w=c.width,h=c.height,z=large?Math.min((w-46)/1580,(h-48)/1820):w/300,
  ox=w*.5-(large?540:wx)*z,oy=h*.5-(large?902:wy)*z;
  if(large)mapFrame={ox,oy,z};
- g.fillStyle='#e9dec4';g.fillRect(0,0,w,h);g.drawImage(baseMap,ox-270*z,oy-20*z,1650*z,1850*z);
+ g.fillStyle='#e9dec4';g.fillRect(0,0,w,h);g.drawImage(baseMap,ox-270*z,oy-120*z,1650*z,1950*z);
  const dot=(x,y,r,c,b=3)=>{g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle=c;g.fill();if(b){g.lineWidth=b;g.strokeStyle='#fff7e5';g.stroke()}};
  if(trip){g.beginPath();g.moveTo(ox+wx*z,oy+wy*z);for(let [x,y] of trip.path)g.lineTo(x*z+ox,y*z+oy);
  g.lineJoin='round';g.strokeStyle='#fff9de';g.lineWidth=10;g.stroke();g.lineWidth=6;g.strokeStyle='#126f77';g.stroke()}
@@ -1597,6 +1644,8 @@ function updateHUD(){
   if(m<best){nearest=i;best=m}
   let el=pins[i];el.hidden=true;
   if(!names||d<7||d>102)continue;
+  // Keep the real sign legible from the forecourt.
+  if(i===20&&d<52)continue;
   if(d>28&&obstructedView(here,spots[i],i))continue;
   let p=campusLabels[i].pos.clone();p.y=clamp(p.y*.76,3.3,17);
   p.project(camera);
@@ -1624,7 +1673,7 @@ function walkFrame(now){
  if(dirty||now-prevHUD>=40){updateHUD();prevHUD=now}
  dirty=0;render(now/1000)
 }
-scene.add(sun.target);setLight(activeLight);resize();go('drone',true);
+scene.add(sun.target);setLight(activeLight);resize();go(location.hash==='#gate'?'20':'drone',true);
 addEventListener('resize',()=>{resize();if(walking){walkResize();return}if(currentView!=='free')go(currentView,true);});
 
 function render(t){
@@ -1633,6 +1682,7 @@ function render(t){
  streets.visible=close;
  footprint.visible=walking&&player.visible;
  fringe.visible=forks.visible=close;
+ updateEntrance(camera,walking,renderer);
  ridges.position.copy(camera.position);
  draw(t);
  projectLabels()
@@ -1643,16 +1693,20 @@ function frame(now){
  if(walking){walkFrame(now);requestAnimationFrame(frame);return}
  {
   if(tween){let u=clamp((now-tween.start)/tween.dur),e=easeIO(u);camera.position.lerpVectors(tween.p0,tween.p1,e);camera.position.y+=4*e*(1-e)*tween.h;controls.target.lerpVectors(tween.t0,tween.t1,e);if(u>=1)tween=null;fresh()}
+  if(controls.maxPolarAngle>PI/2){
+   const height=Math.max(0,controls.target.y-1.4);
+   controls.maxPolarAngle=PI/2+Math.asin(clamp(height/Math.max(1,camera.position.distanceTo(controls.target)),0,.18))
+  }
   controls.update();if(dirty>0||controls.autoRotate){dirty--;render(now/1000)}
  }
  requestAnimationFrame(frame)
 }
 document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.detail);notifyWalk(campusLabels[e.detail].name)});
 {
- if(location.hash==='#walk'){enterWalk();walkFrame(performance.now())}else{render(0);dirty=0}
+ if(location.hash==='#walk'||location.hash==='#gate-walk'){if(location.hash==='#gate-walk')go('20',true);enterWalk();walkFrame(performance.now())}else{render(0);dirty=0}
  requestAnimationFrame(frame);status.remove();document.getElementById('startHere').disabled=false;document.getElementById('returnCampus').disabled=false
 }
-addEventListener('hashchange',()=>{if(location.hash==='#walk')enterWalk();fresh()});
+addEventListener('hashchange',()=>{if(location.hash==='#walk')enterWalk();else if(location.hash==='#gate')go('20');else if(location.hash==='#gate-walk'){go('20',true);enterWalk()}fresh()});
 })().catch(error=>{
  console.error('Campus initialization failed',error);
  const el=id=>document.getElementById(id);

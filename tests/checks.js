@@ -52,3 +52,42 @@ assert.strictEqual(checked,420);
 assert.strictEqual(badTrips,0);
 assert.strictEqual(intersects,0);
 for(const line of cityPaths)for(let j=1;j<line.length;j++)assert(clearLine(line[j-1],line[j]));
+
+// Check the arrival camera and the route from the public road into campus.
+leaveWalk();
+go('20',true);
+render(0);
+assert(Math.abs(camera.position.y-2.15)<.01);
+const entry=scene.getObjectByName('LNMIIT entrance');
+const leaves=entry.children.filter(o=>o.isGroup);
+assert.strictEqual(leaves.length,2);
+assert(leaves.every(o=>o.rotation.y===0));
+assert(!clearAt(...entryAt(0,0)), 'central pier must block movement');
+assert(!clearAt(...entryAt(9,0)), 'median must block movement');
+for(const side of [-1,1]){
+ assert(clearLine(entryAt(-42,side*2.3),entryAt(14,side*2.3)), 'vehicle opening');
+ assert(clearLine(entryAt(-3,side*5.31),entryAt(3,side*5.31)), 'side portal');
+}
+enterWalk();
+follow=false;
+assert(dist2d(stops[20],pos())<.01);
+assert(entryLocal(...pos())[0]<-30);
+key('ArrowUp');
+let crossed=false;
+for(let j=0;j<250;j++){
+ advance(.1,clock+=100);
+ let [forward,lateral]=entryLocal(...pos());
+ if(Math.abs(forward)<.12){
+  updateWalkCamera(false);render(1);
+  assert(entry.visible);
+  assert(leaves.every(o=>Math.abs(o.rotation.y)===Math.PI/2));
+  assert(Math.abs(lateral)>1&&Math.abs(lateral)<4);
+  crossed=true
+ }
+}
+key('ArrowUp',false);
+assert(crossed&&entryLocal(...pos())[0]>10);
+jumpTo(20);updateWalkCamera(false);render(1);
+assert(leaves.every(o=>o.rotation.y===0));
+console.log('Entrance camera, four openings, moving gates and straight-through walk passed');
+clearTimeout(noticeTimer);

@@ -388,3 +388,9 @@ body.walking #view:active{cursor:grabbing}
  .panel header img{width:34px}
  .panel .grp button{min-height:36px}
 }
+
+#v-region{display:block;width:100%;margin-top:12px;background:#edf3ed;color:#254e41;font-size:14px;min-height:38px;border:1px solid #b5c9bc}
+#v-region:hover,#v-region[aria-pressed=true]{background:#235047;color:white}
+#northSheet .magnify #widePlan{width:59px;font-size:14px;border-right:1px solid #e4d9c9;border-radius:12px 0 0 12px}
+#northSheet .magnify #widePlan[aria-pressed=true]{background:#235047;color:white}
+.landmark.regional{background:#21463f;color:#fffefa;border-color:#ffffff8c}

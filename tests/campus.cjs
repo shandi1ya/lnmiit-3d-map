@@ -21,6 +21,7 @@ global.document={createElementNS(){return new Element()},createElement(){return 
 el('stick').firstElementChild=el('stick').lastElementChild=new Element();
 global.location={search:'',hash:''};global.innerWidth=1300;global.innerHeight=800;global.devicePixelRatio=1;global.window=global;global.THREE=T;global.requestAnimationFrame=()=>{};global.matchMedia=()=>({matches:false});
 for(const f of ['OrbitControls','Sky','FXAAShader'])eval(read('vendor/'+f+'.js'));
+eval(read('js/surroundings.js'));
 eval(read('js/entrance.js'));
 eval(read('js/districts.js'));
 let stub={capabilities:{getMaxAnisotropy:()=>8},shadowMap:{},ratio:1,setPixelRatio(r){this.ratio=r},getPixelRatio(){return this.ratio},setSize(){},getDrawingBufferSize(v){return v.set(innerWidth,innerHeight)},setRenderTarget(){},render(s,c){s.updateMatrixWorld();c.updateMatrixWorld()}};

@@ -20,7 +20,7 @@ const camera=new T.PerspectiveCamera(45,1,0.3,6500);
 camera.position.set(6,46,80);
 const controls=new T.OrbitControls(camera,canvas);
 controls.target.set(0,2,-6);controls.enableDamping=true;controls.dampingFactor=.08;
-controls.maxPolarAngle=PI/2-0.03;controls.minDistance=3;controls.maxDistance=3300;controls.screenSpacePanning=false;controls.autoRotateSpeed=0.6;
+controls.maxPolarAngle=PI/2-0.03;controls.minDistance=3;controls.maxDistance=16000;controls.screenSpacePanning=false;controls.autoRotateSpeed=0.6;
 
 /* ---------- textures ---------- */
 
@@ -130,7 +130,7 @@ function tree(x,z,s){const h=(2.1+rnd()*.9)*s;trunks.push([x,z,s,h]);const rx=(1
     cards.push([x+dx*rx*rr,cy+dy*ry*rr,z+dz*rx*rr,dx,dy*.7+.25,dz,(1.15+rnd()*.75)*s,rnd()*PI*2,col])}}
 
 /* ---------- ground, roads and plaza ---------- */
-const g0=new T.Mesh(new T.PlaneGeometry(1400,1400),ground);g0.scale.set(5.5,5.5,1);g0.position.y=-.2;g0.rotation.x=-PI/2;add(g0,false);
+const g0=new T.Mesh(new T.PlaneGeometry(1400,1400),ground);g0.scale.set(5.5,5.5,1);g0.position.y=-2;g0.rotation.x=-PI/2;add(g0,false);
 sector(0,40,168*D2R,382*D2R,0,.02,pave).receiveShadow=true;          // paved apron behind the building half
 sector(23.5,27.5,355*D2R,410*D2R,0,.025,pave);                       // paving round the free pillars and frame
 const lawnTex=tex(1024,1024,(g,w,h)=>{g.fillStyle='#66783c';g.fillRect(0,0,w,h);blot(g,w,h,120,40,200,['96,112,52','130,128,66','78,98,44','150,140,84','104,120,60'],.35);blot(g,w,h,400,10,40,['70,90,40','140,130,80'],.25);grain(g,w,h,40000,.1,2)},.02,.02);
@@ -290,7 +290,7 @@ mark('Main Entrance',592,35,8.7,104,136,2);
 mark('Guest House',385,681,10,78,29);
 mark('Faculty Family Park',368,783,4,82,60);
 mark('Food Court',692,662,6,69,128);
-mark('Hanuman Ji Temple',646,942,6.7,30,-90);
+mark('Hanuman Ji Temple',665,942,6.7,30,-105);
 mark('Tennis & Volleyball',542,1084,4,84,35);
 mark('Football Ground',192,1604,3,195,-70);
 mark('Service Apartments',506,1219,13,86,-48);
@@ -314,8 +314,55 @@ const apron=[[-45.6,-8.4],[-42,-6.9],[-37,-6.32],[-5,-6.32],[0,-4.54],[0,4.54],
  [-5,6.32],[-37,6.32],[-42,6.9],[-45.6,8.4]].map(p=>entryAt(...p));
 // A common north-up local grid across the three overlapping campus views.
 // +x east, +y south. The inlay, fountain and hostel courts are registration points.
-const outside=[[510,-13],[596,21],[673,67],[822,137],[955,210],[1048,274],[1182,338],[1317,403],[1360,465],[1289,521],[1133,622],[1016,742],[890,858],[831,923],[773,981],[770,987],[863,1016],[871,1154],[854,1252],[905,1353],[877,1465],[850,1538],[839,1715],[606,1814],[423,1811],[101,1796],[-38,1699],[-218,1539],[-157,1371],[-78,1203],[39,969],[131,783],[258,515],[369,273]];
-const highway=[[453,-197],[503,-166],[518,-154],[531,-139],[538,-120],[539,-103],[535,-77],[526,-44],entryAt(-45.5,0),entryAt(-45.5,46),[463,111],[324,389],[204,645],[114,826],[21,1012],[-104,1275],[-211,1512],[-282,1663]];
+// Clockwise starting at the north end of the entrance wing. The polygon
+// ends at the other wing. Only the ground fill closes across the portal.
+// Tree-obscured sections are inferred, particularly by BH4 and the track.
+const outside=[
+ entryAt(.4,-36.75),[648,-63],[701,-65],[724,-42],[736,23],[756,61],
+ [847,110],[969,181],[1051,239],[1188,301],[1277,351],[1389,422],[1396,457],
+ [1357,484],[1298,520],[1213,578],[1127,633],[1063,685],[1025,731],
+ [973,779],[920,826],[855,888],[816,930],[765,981],[781,996],
+ [838,1020],[866,1042],[874,1078],[865,1157],[854,1250],[865,1301],
+ [898,1363],[891,1436],[869,1539],[835,1580],[803,1601],[751,1670],
+ [706,1744],[669,1794],[550,1833],[356,1806],[244,1796],[104,1776],
+ [22,1724],[-13,1701],[-77,1644],[-129,1596],[-193,1547],
+ [-170,1496],[-128,1407],[-71,1287],[-26,1192],[37,1052],[103,914],
+ [148,822],[155,805],[208,691],[277,543],[340,400],[403,266],
+ [458,152],[482,99],[500,69],entryAt(.4,36.75)
+];
+const highway=[[395,-219],[468,-171],[510,-145],[533,-124],[540,-99],[531,-58],
+ entryAt(-45.5,0),entryAt(-45.5,46),[463,111],[390,235],[329,356],
+ [231,537],[169,666],[99,811],[29,948],[-61,1134],[-116,1245],[-194,1407],
+ [-251,1529],[-309,1654]];
+const throughRoad=LNRegion.arterial(highway).map(LNRegion.toPlan);
+// Keep the centreline of the through road accessible from the entrance.
+const gateJunction=throughRoad.findIndex(p=>Math.hypot(p[0]-highway[6][0],p[1]-highway[6][1])<.1);
+// Only test the short run of the road at this northing during collision checks.
+const byNorthing=new Map();
+for(let i=1;i<throughRoad.length;i++){
+ const a=throughRoad[i-1],b=throughRoad[i];
+ for(let j=(Math.min(a[1],b[1])-9)>>5;j<=((Math.max(a[1],b[1])+9)>>5);j++){
+  if(!byNorthing.has(j))byNorthing.set(j,[]);
+  byNorthing.get(j).push([a,b])
+ }
+}
+function nearRoad(x,y,r){
+ if(x>=550&&y>=0)return false;
+ const lines=byNorthing.get(y>>5);
+ if(!lines)return false;
+ const a=lines[0][0],b=lines[lines.length-1][1];
+ if(x>Math.max(a[0],b[0])+16&&y>0)return false;
+ return roadDist(x,y,lines,r)
+}
+function roadPoint(p){
+ let best=Infinity,point,at;
+ for(let j=1;j<throughRoad.length;j++){
+  const [x,y]=throughRoad[j-1],[X,Y]=throughRoad[j],u=X-x,v=Y-y;
+  const t=clamp(((p[0]-x)*u+(p[1]-y)*v)/(u*u+v*v)),q=[x+t*u,y+t*v],d=dist2d(p,q);
+  if(d<best){best=d;point=q;at=j-1+t}
+ }
+ return {point,at,d:best}
+}
 const routes=[
  // Main gate and divided avenue.
  [entryAt(-43,-2.32),entryAt(-10,-2.32),entryAt(0,-2.32),entryAt(11,-2.32),...approach.slice(5)],
@@ -330,10 +377,10 @@ const routes=[
  [[958,552],[975,570],[992,580],[1010,582]],
  [[846,643],[832,626],[815,620],[785,620],[784,599],[784,545]],
  [[844,688],[891,688],[918,685],[930,680]],
- [[844,705],[862,708],[884,730],[907,750],[931,758],[966,755],[993,740],[1017,727]],
+ [[844,705],[862,708],[884,730],[907,750],[931,758],[966,755],[985,739],[1009,721]],
  // Cross-campus vehicle roads.
  [[450,607],[486,606],[548,605],[592,605],[617,605]],
- [[122,811],[164,813],[198,824],[224,817],[249,804],[268,786],[289,754],[303,742],[321,739],[349,741],[402,744],[454,745],[503,745],[554,745],[602,746],[653,747],[716,747],[779,748],[844,748]],
+ [[157,812],[169,813],[198,824],[224,817],[249,804],[268,786],[289,754],[303,742],[321,739],[349,741],[402,744],[454,745],[503,745],[554,745],[602,746],[653,747],[716,747],[779,748],[844,748]],
  [[454,819],[415,820],[367,822],[310,822]],
  [[362,956],[413,961],[464,964],[504,967],[573,966],[604,965],[653,965],[668,965]],
  [[462,1069],[432,1069],[391,1069]],
@@ -408,12 +455,12 @@ const walks=[
  [[590,1365],[565,1398],[541,1441],[508,1482],[485,1517]],
  [[480,1449],[503,1457],[508,1482]],[[416,1432],[442,1468],[457,1504],[485,1517]],
  // Western running track, LICAI and outer edge of the playing fields.
- [[198,824],[177,812],[152,815],[107,909],[62,1007],[6,1114],[-49,1237],[-95,1334],[-126,1409],[-168,1509],[-138,1555],[-45,1631],[45,1696],[154,1742],[221,1744],[289,1609],[322,1512],[336,1466]],
- [[-95,1334],[-62,1308]], [[-126,1409],[-66,1415],[-104,1495],[-138,1555]],
+ [[198,824],[177,812],[164,815],[116,909],[70,1007],[20,1114],[-36,1237],[-80,1334],[-115,1409],[-158,1509],[-138,1555],[-45,1631],[45,1696],[154,1742],[221,1744],[289,1609],[322,1512],[336,1466]],
+ [[-80,1334],[-62,1308]], [[-115,1409],[-66,1415],[-104,1495],[-138,1555]],
  [[-66,1415],[-82,1480],[-54,1566],[-10,1625],[83,1662],[154,1742]],
  [[230,1522],[273,1544],[322,1512]],[[310,1306],[342,1332],[355,1379],[336,1466]],
  [[139,950],[169,957],[215,952],[260,948]],[[112,1008],[170,1010],[170,1103],[170,1215],[81,1215],[1,1197]],
- [[653.7,921],[646,921],[646,930]],[[451,623],[446,623]],
+ [[653.7,921],[665,921],[665,932]],[[451,623],[446,623]],
  [[309,1121],[270,1140]],[[295,1080],[271,1109],[271,1213],[321,1224]]
 ];
 const stops=[
@@ -421,7 +468,7 @@ const stops=[
 [1113,445,1107,400],[1154,409,1178,401],[665,560,633,560],[757,666,806,666],[653,666,606,673],
 [649,844,614,844],[660,844,705,844],[904,688,945,669],[610,1319,650,1346],[542,966,538,1020],
 [599,1032,631,1016],[654,956,688,976],[454,819,414,853],[309,1121,259,1140],[122,1439,50,1535],[...entryAt(-33,-1.95),...entryAt(0,-1.95)],
-[451,679,420,682],[407,791,363,782],[672,666,693,643],[646,921,646,942],
+[451,679,420,682],[407,791,363,782],[672,666,693,643],[654,919,662,942],
 [603,1060,543,1086],[256,1487,192,1604],[550,1203,506,1221],[445,1406,476,1467],
 [208,888,262,894],[998,420,1007,380],[311,591,338,533],[460,1043,390,1043],
 [844,688,900,688],[844,748,872,785],[454,627,440,623]
@@ -431,12 +478,12 @@ const invPlan=(x,z)=>[715+(C*x-Q*z)/S,328+(Q*x+C*z)/S];
 const dist2d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),heading=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const cityPaths=[...routes,...walks],paths=[];
-const ob=new Map(),bin=(x,y)=>(x>>4)+256*(y>>4);
+const ob=new Map(),bin=(x,y)=>(x>>4)+1024*(y>>4);
 
 function obstacle(x,y,w,h=w,a=0,round=false){
  let c=Math.cos(a),s=Math.sin(a),l=Math.abs(c)*w+Math.abs(s)*h+2,r=Math.abs(c)*h+Math.abs(s)*w+2;
  for(let i=(x-l)>>4;i<=(x+l)>>4;i++)for(let j=(y-r)>>4;j<=(y+r)>>4;j++){
- const k=i+256*j;if(!ob.has(k))ob.set(k,[]);ob.get(k).push({x,y,w,h,s,c,round})}
+ const k=i+1024*j;if(!ob.has(k))ob.set(k,[]);ob.get(k).push({x,y,w,h,s,c,round})}
 }
 const disc=(x,y,r)=>obstacle(x,y,r,r,0,true);
 
@@ -445,12 +492,13 @@ function clearAt(x,y,pad=.78){
  let u=x-o.x,v=y-o.y;
  if(o.round?u*u+v*v<(o.w+pad)**2:Math.abs(o.c*u+o.s*v)<o.w+pad&&Math.abs(o.c*v-o.s*u)<o.h+pad)return false
  }
+ if(nearRoad(x,y,6.8-pad))return true;
  if(x>375&&x<750&&y<179){
   const [u,v]=entryLocal(x,y);
   if(u>=-50&&u<9&&v>-27&&v<52)return true;
   if(u<0&&v>=-27&&v<52)return false
  }
- return x>-250&&x<1370&&y>1&&y<1837&&inSite(x,y)
+ return x>-250&&x<1400&&y>-67&&y<1839&&inSite(x,y)
 }
 
 function clearLine(a,b,pad=.78){
@@ -502,7 +550,20 @@ for(let [index,line] of cityPaths.entries())for(let i=1;i<line.length;i++){
 }
 for(let [x,y,r] of [[715,328,73],[659,272,24],[50,1533,109],[192,1604,94],[541,1044,55]])for(let u=x-r;u<=x+r;u+=2)for(let v=y-r;v<=y+r;v+=2)if(Math.hypot(u-x,v-y)<r){let i=ix(u,v);weights[i]=Math.min(weights[i],20)}
 
+function onHighway(p){return nearRoad(p[0],p[1],6.9)}
 function navigate(start,end,byRoad=true){
+ const from=onHighway(start),to=onHighway(end);
+ if(!from&&!to)return campusPath(start,end,byRoad);
+ const gate=throughRoad[gateJunction],a=roadPoint(from?start:gate),b=roadPoint(to?end:gate);
+ const segment=throughRoad.filter((_,i)=>i>Math.min(a.at,b.at)&&i<Math.max(a.at,b.at));
+ if(b.at<a.at)segment.reverse();
+ const prefix=from?[a.point]:campusPath(start,gate,byRoad);
+ const suffix=to?[end]:campusPath(gate,end,byRoad);
+ if(!prefix||!suffix)return null;
+ const path=[...prefix,...segment,b.point,...suffix].filter((q,i,line)=>dist2d(q,i?line[i-1]:start)>.001);
+ return path.every((q,i)=>clearLine(i?path[i-1]:start,q))?path:null
+}
+function campusPath(start,end,byRoad=true){
  if(dist2d(start,end)<(byRoad?18:64)&&clearLine(start,end))return [end.slice(0,2)];
  function node(p){let first=ix(...p);for(let r=0;r<6;r++)for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++){
   let i=first+j*gridW+k,q=xy(i);if(clearAt(...q,1.15)&&clearLine(p,q))return i}return -1}
@@ -513,7 +574,11 @@ function navigate(start,end,byRoad=true){
  }
  function pop(){let top=heap[0],v=heap.pop();if(heap.length){let k=0;while(k*2+1<heap.length){let l=k*2+1;if(l+1<heap.length&&heap[l+1].f<heap[l].f)l++;if(heap[l].f>=v.f)break;heap[k]=heap[l];k=l}heap[k]=v}return top}
  const dirs=[-1,1,-gridW,gridW,gridW+1,gridW-1,-gridW-1,-gridW+1];
- function ok(i){if(!passable[i])passable[i]=clearAt(...xy(i),1.14)?1:2;return passable[i]===1}
+ function ok(i){if(i<0||i>=NN||i%gridW<1||i%gridW>=gridW-1)return false;
+  if(!passable[i]){
+   const q=xy(i);
+   passable[i]=(!onHighway(q)||dist2d(q,throughRoad[gateJunction])<14)&&clearAt(...q,1.14)?1:2
+  }return passable[i]===1}
  push(src,0);
  while(heap.length){
   let {i,g}=pop();if(g>gs[i])continue;
@@ -895,9 +960,16 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  stroke([[659,119],[660,162]],'#76844c',4.4);
  for(const [x,z,r] of woods)if(yInEntry(x,z))blotch(x,z,r*4.1,'rgba(66,58,27,.19)');
  function yInEntry(x,y){return y<93&&x>450&&x<637}
- g.restore();grain(g,w,h,160000,.23,2.5)
+ g.restore();grain(g,w,h,160000,.23,2.5);
+ // Show the continuous outer terrain around the detailed campus inlay.
+ g.save();g.scale(w/mapL,h/mapL);g.translate(-mapO[0],-mapO[1]);
+ g.globalCompositeOperation='destination-in';g.beginPath();
+ for(const polygon of [outside,[[-48,-57],[-48,68],[2,68],[2,-57]].reverse().map(p=>entryAt(...p))]){
+  g.moveTo(...polygon[0]);for(const point of polygon.slice(1))g.lineTo(...point);g.closePath()
+ }
+ g.fillStyle='#fff';g.fill();g.restore()
 });
-const patch=new T.Mesh(new T.PlaneGeometry(mapL*S,mapL*S),M({map:fieldTex,roughness:1}));
+const patch=new T.Mesh(new T.PlaneGeometry(mapL*S,mapL*S),M({map:fieldTex,roughness:1,alphaTest:.48}));
 patch.rotation.order='YXZ';patch.rotation.y=ROT;patch.rotation.x=-PI/2;patch.position.copy(plan(mapO[0]+mapL/2,mapO[1]+mapL/2,-.018));add(patch,false);
 for(const [mat,items] of batches){
  const obj=inst(new T.BoxGeometry(1,1,1),mat,items,(o,[x,y,w,d,h,b,a,c,t])=>{o.position.copy(plan(x,y,b+h/2));o.scale.set(w*S,h,d*S);o.rotation.set(t,ROT-a,0,'YXZ')},mat===masonry||mat===windowM?p=>p[7]||lin('#ffffff'):null);
@@ -1020,7 +1092,7 @@ const signs=[];
 for(let i=0;i<stops.length;i++){
  if(i===0||i===20)continue;
  let [x,y,u,v]=stops[i],a=Math.atan2(v-y,u-x);
- for(let d of [9,13,17,21,25]){let q=local(x,y,a,d,6.4);
+ for(let d of [9,13,17,21,25]){let q=local(x,y,a,d,i===24?-16:6.4);
   if(roadDist(...q,walks,4.5)||!clearAt(...q,2.2)||roadDist(...q,routes,5.8))continue;
   const m=new T.MeshStandardMaterial({map:tex(768,192,(g,w,h)=>{
     g.fillStyle='#702f20';g.fillRect(0,0,w,h);g.fillStyle='#f6e7c5';g.fillRect(0,0,16,h);
@@ -1110,6 +1182,7 @@ function animatePlayer(x,y,a,phase,amt,follow,run){
  }
 }
 
+const valley=LNRegion.build({T,tex,M,add,inst,plan,S,ROT,lin,highway,outside,detailTex});
 /* ---------- surrounding campus blocks and distant hills ---------- */
 // Layered dry ridgelines around the valley. Heights are illustrative.
 // Anchor this backdrop to the eye to keep the walking fog from hiding it.
@@ -1242,7 +1315,7 @@ function draw(time){renderer.setRenderTarget(beautyRT);renderer.render(scene,cam
   fxaa.uniforms.tDiffuse.value=compRT.texture;pass(fxaa,fxRT);grade.uniforms.time.value=time||0;pass(grade,null)}
 const panel=document.getElementById('panel'),place=document.getElementById('place'),spin=document.getElementById('spin'),labelsBtn=document.getElementById('labels'),minBtn=document.getElementById('min'),layer=document.getElementById('map-labels'),bodyControls=document.getElementById('bodyControls');
 let tween=null, showLabels=true, activeLight='noon',currentView='drone',dirty=1;
-const viewButtons=['drone','campus','map','aerial'],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const viewButtons=['drone','campus','map','aerial','region'],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fresh=()=>{dirty=1};
 
 function press(ids,on){for(const id of ids)document.getElementById(id).setAttribute('aria-pressed',String(id===on))}
@@ -1254,6 +1327,11 @@ function view(k){
  let r=Math.max(.38,innerWidth/innerHeight),fit=Math.max(1,1.45/r);
  const gaze=(x,y,h,dx,dy,dh)=>{let t=plan(x,y,h);return {t,p:t.clone().add(delta(dx,dy,dh))}};
  const aim=(p,t)=>({p:new T.Vector3(...p),t:new T.Vector3(...t)});
+ if(k==='region')return gaze(570,904,0,0,850,Math.max(4090,4110/r));
+ if(String(k).startsWith('area-')){
+  const [,u,v]=LNRegion.places[+k.slice(5)],m=Math.max(1,.72/r);
+  return gaze(...LNRegion.toPlan([u,v]),0,-155*m,295*m,146*m)
+ }
  if(k==='drone'){let t=plan(752,469,3);return {p:t.clone().add(delta(-117,-439,143).multiplyScalar(Math.max(1,.85/r))),t}}
  if(k==='campus'||k==='map'){
   const t=plan(547,898,0),dir=(k==='map'?delta(0,.65,1300):r<.95?delta(0,650,1020):delta(-1075,-563,580)).normalize();
@@ -1305,12 +1383,23 @@ for(const [i,l] of campusLabels.entries()){
 }
 place.onchange=()=>go(place.value||'drone');labelsBtn.onclick=()=>{showLabels=!showLabels;labelsBtn.setAttribute('aria-pressed',String(showLabels));fresh()};
 const sorted=campusLabels.slice().sort((a,b)=>a.priority-b.priority);
+const outerLabels=LNRegion.places.map(([name,u,v],i)=>{
+ const el=document.createElement('button'),key=i?'area-'+i:'campus';
+ el.className='landmark regional';el.textContent=name;el.style.visibility='hidden';
+ el.onclick=()=>go(key);layer.appendChild(el);
+ if(i)opt(key,'Around campus · '+name);
+ return {el,pos:plan(...LNRegion.toPlan([u,v]),5)}
+});
 
 function projectLabels(){if(walking){layer.hidden=true;return}
  let dist=camera.position.distanceTo(controls.target),enabled=showLabels&&dist>95;
  layer.hidden=!enabled;if(!enabled)return;
  let safe=[panel.getBoundingClientRect(),document.getElementById("walkStart").getBoundingClientRect()],count=0;
- for(const l of sorted){
+ const [cx,cy]=invPlan(controls.target.x,controls.target.z);
+ const wide=currentView==='region'||String(currentView).startsWith('area-')||
+  (currentView==='free'&&(dist>2150||cx< -250||cy< -100||cx>1420||cy>1850));
+ for(const l of (wide?sorted:outerLabels))l.el.style.visibility='hidden';
+ for(const l of (wide?outerLabels:sorted)){
   const p=l.pos.clone().project(camera),x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2-15,w=l.el.offsetWidth/2+5;
   const visible=p.z>-1&&p.z<1&&count<(innerWidth<640?5:currentView==="drone"?8:11)&&x>w+5&&x<innerWidth-w-5&&y>35&&y<innerHeight-19&&(!safe.some(q=>x+w>q.left-5&&x-w<q.right+5&&y+16>q.top-5&&y-30<q.bottom+5))&&(dist>170||l.pos.distanceTo(controls.target)>36);
   l.el.style.visibility=visible?'visible':'hidden';if(visible){count++;l.el.style.transform='translate3d('+Math.round(x-l.el.offsetWidth/2)+'px,'+Math.round(y-28)+'px,0)';safe.push({left:x-w,right:x+w,top:y-28,bottom:y+9})}
@@ -1324,7 +1413,8 @@ function adapt(){
  sun.target.position.copy(controls.target);sun.position.set(...l.sun).normalize().multiplyScalar(2.5*r+80).add(controls.target);
  sun.shadow.bias=-.00019;sun.shadow.normalBias=.035+f*.31;
  scene.fog.near=160+Math.max(0,dist-80)*.91;scene.fog.far=1250+dist*1.34;
- const near=clamp(dist*.004,.25,15);if(Math.abs(camera.near-near)>.005){camera.near=near;camera.updateProjectionMatrix()}
+ const near=clamp(dist*.004,.25,55),far=Math.max(6500,dist+4100);
+ if(Math.abs(camera.near-near)>.005||Math.abs(camera.far-far)>1){camera.near=near;camera.far=far;camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);clouds.position.copy(camera.position);
 }
 const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
@@ -1402,10 +1492,15 @@ function enterWalk(){
  tween=null;spinOn(false);controls.enabled=false;walking=true;streets.visible=true;layer.hidden=true;
  document.body.classList.add('walking');$('walkStart').blur();
  let i=currentView==='aerial'||['top','stair','eye','ahead'].includes(currentView)?0:Number(currentView);
- if(Number.isInteger(i)&&stops[i])jumpTo(i);
+ if(currentView==='region'||String(currentView).startsWith('area-')){
+  const [,u,v]=LNRegion.places[currentView==='region'?3:+currentView.slice(5)];
+  const {point,at}=roadPoint(LNRegion.toPlan([u,v]));
+  jumpTo(20);[wx,wy]=point;yaw=heading(throughRoad[Math.floor(at)],throughRoad[Math.floor(at)+1]);pitch=.01;
+ }else if(Number.isInteger(i)&&stops[i])jumpTo(i);
  else if(lastWalk){[wx,wy,yaw,pitch]=lastWalk;resetMove()}
  else jumpTo(0);
  $('hintWalk').hidden=false;$('notice').hidden=true;
+ if(onHighway(pos()))notifyWalk('Mittal College Road · Choose a campus stop in Places');
  if(matchMedia('(pointer: coarse)').matches)$('hintWalk').textContent='Drag the stick to walk · Swipe to look · Tap a path';
  else if(innerWidth<860)$('hintWalk').textContent='Arrows to walk · Drag to look · Tap a path';
  else $('hintWalk').textContent='↑ ↓ Walk  ·  ← → Turn  ·  Drag to look  ·  Click the ground to walk';
@@ -1529,10 +1624,14 @@ const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height
 let mapFrame;
 
 function drawMap(c,large=false){
- const g=c.getContext('2d'),w=c.width,h=c.height,z=large?Math.min((w-46)/1580,(h-48)/1820):w/300,
+ const outsideRoad=onHighway(pos()),g=c.getContext('2d'),w=c.width,h=c.height,z=large?Math.min((w-46)/Math.max(1580,2*Math.abs(wx-540)+90),(h-48)/Math.max(1820,2*Math.abs(wy-902)+90)):w/300,
  ox=w*.5-(large?540:wx)*z,oy=h*.5-(large?902:wy)*z;
  if(large)mapFrame={ox,oy,z};
- g.fillStyle='#e9dec4';g.fillRect(0,0,w,h);g.drawImage(baseMap,ox-270*z,oy-120*z,1650*z,1950*z);
+ g.fillStyle='#e9dec4';g.fillRect(0,0,w,h);if(outsideRoad){
+  const [u,v,n]=LNRegion.bounds,[x,y]=LNRegion.toPlan([u,v]);
+  g.drawImage(valley.land.material.map.image,ox+x*z,oy+y*z,n*4*z,n*4*z)
+ }
+ g.drawImage(baseMap,ox-270*z,oy-120*z,1650*z,1950*z);
  const dot=(x,y,r,c,b=3)=>{g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle=c;g.fill();if(b){g.lineWidth=b;g.strokeStyle='#fff7e5';g.stroke()}};
  if(trip){g.beginPath();g.moveTo(ox+wx*z,oy+wy*z);for(let [x,y] of trip.path)g.lineTo(x*z+ox,y*z+oy);
  g.lineJoin='round';g.strokeStyle='#fff9de';g.lineWidth=10;g.stroke();g.lineWidth=6;g.strokeStyle='#126f77';g.stroke()}
@@ -1740,7 +1839,8 @@ function updateHUD(){
   if(y<80||y>innerHeight-145||x<70||x>innerWidth-70)continue;
   present.push({el,d,x,y,i})
  }
- $('area').textContent=shortNames[nearest];$('areaLabel').textContent=best>34?'Nearest landmark':'Near';
+ const abroad=onHighway(here);
+ $('area').textContent=abroad?'Mittal College Road':shortNames[nearest];$('areaLabel').textContent=abroad?'Outside campus':best>34?'Nearest landmark':'Near';
  let boxes=[];
  for(let {el,d,x,y,i} of present.sort((a,b)=>a.d-b.d)){
   if(boxes.length>=(innerWidth<690?2:4))break;
@@ -1769,6 +1869,8 @@ function render(t){
  footprint.visible=walking&&player.visible;
  fringe.visible=forks.visible=close;
  updateEntrance(camera,walking,renderer);
+ const range=walking?0:camera.position.distanceTo(controls.target);
+ valley.update(range);ridges.visible=range<1200;
  ridges.position.copy(camera.position);
  draw(t);
  projectLabels()
@@ -1795,7 +1897,9 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
   if(stopsByHash[hash]!==undefined){
    const index=stopsByHash[hash];
    go(String(index),true);enterWalk();notifyWalk(campusLabels[index].name)
-  }else if(hash==='#walk')enterWalk();
+  }else if(hash==='#surroundings')go('region',initial);
+  else if(hash==='#bridge-walk'){go('area-4',true);enterWalk()}
+  else if(hash==='#walk')enterWalk();
   else if(hash==='#gate'&&!initial)go('20');
   if(initial){
    if(walking)walkFrame(performance.now());
@@ -1814,6 +1918,7 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
  el('fallback').hidden=false;
  el('status')?.remove();
  if(stopsByHash[location.hash]!==undefined)el('planIndex').value=stopsByHash[location.hash];
+ if(['#surroundings','#bridge-walk'].includes(location.hash))el('northSheet').dataset.wide='1';
  location.hash='plan';
  window.dispatchEvent(new Event('hashchange'));
 });

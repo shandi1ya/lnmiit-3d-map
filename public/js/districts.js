@@ -108,7 +108,9 @@ window.buildDistricts = function ({
    for(let j=0;j<n;j++){
     const x=p[0]+(q[0]-p[0])*(j+.5)/n,y=p[1]+(q[1]-p[1])*(j+.5)/n;
     let [u,v]=entryLocal(x,y);
-    if((u<10&&Math.abs(v)<42)||close(x,y,w/2+2.4))continue;
+    // Preserve the west service opening, and join the gate wings
+    // exactly. Nearby parallel roads must not punch holes in the wall.
+    if(outer ? (x<175&&Math.abs(y-812)<9) : (u<10&&Math.abs(v)<42)||close(x,y,w/2+2.4))continue;
     const b=box(x,y,a);
     b(outer?wall:masonry,0,0,w+.05,.63,h,0,outer?null:tones[0]);
     b(slab,0,0,w+.06,.82,.095,h);
@@ -119,7 +121,7 @@ window.buildDistricts = function ({
    }
   }
  }
- enclosure([...outside,outside[0]],2.16,true);
+ enclosure(outside,2.16,true);
  enclosure([[468,516],[478,512],[634,515],[639,544],[639,591],[637,598],[473,598],[468,516]],1.7);
  enclosure([[1152,442],[1202,471],[1290,518],[1330,466],[1326,447]],1.64);
  enclosure([[326,640],[370,632],[429,640],[441,672],[442,724],[336,729],[320,702],[326,640]],.97);
@@ -272,7 +274,7 @@ window.buildDistricts = function ({
  // Hanuman Ji Temple. The north-facing façade and measurements are estimated
  // from the hostel-side photographs linked in the README.
  {
-  const x=646,y=942,a=PI,b=box(x,y,a),at=(u,v)=>local(x,y,a,u,v);
+  const x=665,y=942,a=PI,b=box(x,y,a),at=(u,v)=>local(x,y,a,u,v);
   const rose=M({color:0xcb8977}),sand=M({color:0xe1a38b}),clay=M({color:0xa35e50});
   const teak=M({color:0x702c22}),brass=M({color:0xe1ad50,metalness:.42,roughness:.36});
   const stud=[],caps=[];
@@ -285,10 +287,11 @@ window.buildDistricts = function ({
   function turned(profile,m,u=0,v=0){
    return detail(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),32),m,u,v,0)
   }
-  prune(646,934,11,19);
+  prune(x,934,12,19);
+  prune(646,942,5,6);
   // Raised terrace, stone paving joints and steps to the front gate.
   blocked.push([x,y,2.35,2.45,0]);
-  obstacle(645.6,941.2,6,6.5,0);
+  obstacle(x-.4,941.2,6,6.5,0);
   obstacle(x,933.9,2.1,1,0);
   b(clay,.4,.8,12.1,13.1,.38);
   b(sand,.4,.8,12.3,13.3,.095,.38);
@@ -402,7 +405,7 @@ window.buildDistricts = function ({
   pennant.moveTo(0,0);pennant.lineTo(1.13,-.21);pennant.lineTo(0,-.48);
   detail(new T.ShapeGeometry(pennant),M({color:0xe65015,side:T.DoubleSide}),0,0,7.67);
   // Open shade pavilion on the opposite side of the hostel path.
-  const shade=box(659.7,942,0);
+  const shade=box(646,942,0);
   shade(rose,0,0,5.8,5.8,.05);
   shade(sand,0,0,6.25,6.25,.145,2.45);
   shade(clay,0,0,6.32,6.32,.065,2.595);
@@ -410,9 +413,9 @@ window.buildDistricts = function ({
    shade(rose,u,v,.37,.37,2.4,.05);
    shade(sand,u,v,.61,.61,.42,.05);
    shade(sand,u,v,.63,.63,.19,2.26);
-   obstacle(659.7+u,942+v,.31,.31)
+   obstacle(646+u,942+v,.31,.31)
   }
-  hedge(637,931,637,947,.8,true);hedge(638,950,650,950,.66,true)
+  hedge(674,931,674,947,.8,true);hedge(659,950,672,950,.66,true)
  }
  // Unverified candidate by the Guest House lawn. Only the roof footprint
  // is visible from above. Keep the pavilion simple until a photo is available.
@@ -732,7 +735,7 @@ window.buildDistricts = function ({
  function ground(g,stroke,area,turn,blotch){
   for(let [x,y,w,d,a,c] of [[366,782,86,41,0,'#9c9857'],[692,669,58,62,0,'#c59475'],
    [772,667,77,73,0,'#ad9066'],[692,986,72,38,0,'#c3aa87'],[652,1041,84,83,0,'#c0a784'],
-   [249,1129,79,284,0,'#b4a490'],[912,682,62,38,0,'#a79786'],[645,938,15,24,0,'#bc9682'],[440,623,11,11,-.09,'#c7aa8c'],
+   [249,1129,79,284,0,'#b4a490'],[912,682,62,38,0,'#a79786'],[665,938,15,24,0,'#bc9682'],[440,623,11,11,-.09,'#c7aa8c'],
    [1178,417,54,52,.49,'#b4a082'],[721,578,160,52,0,'#7c914a'],[912,364,207,95,0,'#b3a183'],
    [638,431,97,41,0,'#c4a27d'],[509,1500,82,96,tilt,'#ac9a7e']]){
    turn(x,y,a,()=>{g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d)})

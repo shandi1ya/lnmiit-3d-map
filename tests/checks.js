@@ -4,8 +4,11 @@ assert(spots[6][0]>1100 && spots[7][0]<650);
 assert(clearLine([654,845],[570,844]) && clearLine([654,845],[751,844]));
 assert.strictEqual(campusLabels[24].name,'Hanuman Ji Temple');
 assert.strictEqual(campusLabels[35].name,'Guest House Temple (approx.)');
-assert(clearLine([646,921],[646,930]) && clearLine([451,623],[446,623]));
-assert(!clearAt(440,623) && !clearAt(645,942) && !clearAt(581,1039));
+assert(clearLine([665,921],[665,930]) && clearLine([451,623],[446,623]));
+assert(!clearAt(440,623) && !clearAt(665,942) && !clearAt(581,1039));
+// Looking south along the hostel spine, east is on the left.
+assert(spots[24][0]>654 && clearLine([654,903],[653,965]));
+assert(inSite(665,942)&&!inSite(830,1750)&&!inSite(110,811));
 assert(clearLine([581,1015],[603,1015]));
 scene.traverse(o=>{if(o.isInstancedMesh)assert(o.instanceMatrix.array.every(Number.isFinite))});
 assert.strictEqual(campusLabels.length,36);
@@ -122,4 +125,32 @@ for(const word of ['temple','mandir']){
  assert.deepStrictEqual($('placeList').children.map(b=>+b.dataset.loc).sort(),[24,35]);
 }
 console.log('Plan names, positions, temple searches and direct links checked');
+clearTimeout(noticeTimer);
+
+// Check one kilometre beyond each boundary extreme in the local metre scale.
+const [west,north,extent]=LNRegion.bounds;
+for(const [u,v] of outside.map(LNRegion.toArea)){
+ const margin=Math.min(u-west,v-north,west+extent-u,north+extent-v);
+ assert(margin*S*4>=1000);
+}
+for(const [x,y] of valley.data.houses){
+ assert(!inSite(...LNRegion.toPlan([x,y]))&&!LNRegion.inside([x,y],LNRegion.reservoir));
+}
+for(let j=1;j<throughRoad.length;j++)assert(clearLine(throughRoad[j-1],throughRoad[j]));
+leaveWalk();
+for(const k of ['region','area-1','area-2','area-4','area-5']){
+ go(k,true);render(0);
+ assert(camera.position.distanceTo(controls.target)<camera.far);
+ enterWalk();tick(2);
+ assert(onHighway(pos())&&clearAt(...pos()));
+ const link=navigate(pos(),stops[20].slice(0,2));
+ assert(link?.length&&link.every((p,i)=>clearLine(i?link[i-1]:pos(),p)));
+ leaveWalk()
+}
+location.hash='#bridge-walk';for(const fn of events.hashchange)fn();
+assert(walking&&onHighway(pos()));
+startTrip(stops[24].slice(0,2),24);assert(trip);
+for(let i=0;trip&&i<16000;i++){advance(.1,clock+=100);assert(clearAt(wx,wy,.77))}
+assert(!trip&&dist2d(pos(),stops[24])<.02);
+console.log('1 km coverage, road continuity, aerial views and bridge-to-temple walk passed');
 clearTimeout(noticeTimer);

@@ -3,11 +3,10 @@
 window.LNRegion=(()=>{
  const toPlan=([u,v])=>[(u-552)*4,(v-244)*4],toArea=([x,y])=>[552+x/4,244+y/4];
  const bounds=[-44,-294,1516]; // exceeds 1 km beyond all four extremes of the boundary
- const places=[
-  ['LNMIIT',704,411],['Rupa Ki Nangal',423,449],['Kanota Reservoir',1195,795],
-  ['Mittal College Road',539,524],['South crossing',394,828],['North crossing',857,17],
-  ['Barh Radho Das Pura',955,468],['Beermalpura',930,830],['Sumel approach',330,1005],
-  ['Farm stays',680,725],['Roadside shops',634,307],['Northern earthworks',524,-159]
+ // Camera targets only. Surrounding terrain has no map labels.
+ const targets=[
+  [704,411],[423,449],[1195,795],[539,524],[394,828],[857,17],
+  [955,468],[930,830],[330,1005],[680,725],[634,307],[524,-159]
  ];
  const reservoir=[
   [412,-365],[479,-341],[532,-309],[606,-298],[647,-276],[675,-236],[695,-151],[726,-120],
@@ -284,11 +283,6 @@ window.LNRegion=(()=>{
   }
   if(diagram){
    g.fillStyle='rgba(255,246,228,.36)';g.fillRect(x0,y0,len,len);
-   g.font='bold 11px sans-serif';g.textAlign='center';g.lineWidth=3;
-   for(let [n,x,y] of places.slice(1)){
-    if(n==='Roadside shops'||n==='Mittal College Road')continue;
-    g.strokeStyle='#fff6e7';g.strokeText(n,x,y);g.fillStyle='#273c40';g.fillText(n,x,y)
-   }
   }
   g.restore()
  }
@@ -408,5 +402,5 @@ window.LNRegion=(()=>{
   crowns.castShadow=false;buildings.name='Valley buildings and bridges';crowns.name='Farm tree belts';
   return {data,land,buildings,crowns,trim,update(distance){trim.visible=distance<690}}
  }
- return {bounds,toArea,toPlan,roads,reservoir,places,generate,build,paint,inside,arterial}
+ return {bounds,toArea,toPlan,roads,reservoir,targets,generate,build,paint,inside,arterial}
 })();

@@ -138,11 +138,21 @@ for(const [x,y] of valley.data.houses){
 }
 for(let j=1;j<throughRoad.length;j++)assert(clearLine(throughRoad[j-1],throughRoad[j]));
 leaveWalk();
+// The overview has one campus anchor. The surrounding landscape stays unlabelled.
+assert.deepStrictEqual(layer.children.filter(e=>!campusLabels.some(l=>l.el===e)).map(e=>e.textContent),['LNMIIT']);
+for(const [i,p] of spots.entries())assert(inSite(...p),campusLabels[i].name);
+assert(inSite(...LNRegion.toPlan(LNRegion.targets[0])));
+assert(!place.children.some(e=>String(e.value).startsWith('area-')));
+const noText=new Proxy(document.createElement('canvas').getContext('2d'),{
+ get(g,key){if(key==='fillText'||key==='strokeText')return ()=>assert.fail('Off-campus map label');return g[key]}
+});
+LNRegion.paint(noText,1800,valley.data,true);
 for(const k of ['region','area-1','area-2','area-4','area-5']){
  go(k,true);render(0);
  assert(camera.position.distanceTo(controls.target)<camera.far);
  enterWalk();tick(2);
  assert(onHighway(pos())&&clearAt(...pos()));
+ updateHUD();assert.strictEqual($('area').textContent,'Main Entrance');
  const link=navigate(pos(),stops[20].slice(0,2));
  assert(link?.length&&link.every((p,i)=>clearLine(i?link[i-1]:pos(),p)));
  leaveWalk()

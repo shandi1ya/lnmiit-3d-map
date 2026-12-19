@@ -13,7 +13,7 @@ Import this repository into Vercel and keep the root directory at the repository
 - [Main entrance](https://lnmiit-3d-map.vercel.app/#gate-walk) starts on the road outside the gate.
 - [Hanuman Ji Temple](https://lnmiit-3d-map.vercel.app/#hanuman-temple) faces the courtyard from the BH1 and BH2 walk.
 - [Guest House Temple (approx.)](https://lnmiit-3d-map.vercel.app/#guest-house-temple) shows a possible site by the lawn.
-- [Around campus](https://lnmiit-3d-map.vercel.app/#surroundings) opens the valley view. Use a green label or the landmark menu to move closer.
+- [Around campus](https://lnmiit-3d-map.vercel.app/#surroundings) opens the valley view. Only campus landmarks are labelled. Select LNMIIT to return to campus.
 - [Reservoir crossing](https://lnmiit-3d-map.vercel.app/#bridge-walk) starts on Mittal College Road. Use **Places** to walk back through the gate.
 - [Campus plan](https://lnmiit-3d-map.vercel.app/#plan) opens the numbered, north-up view.
 

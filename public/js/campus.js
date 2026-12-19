@@ -286,7 +286,7 @@ mark('Medical Centre',688,976,6,65,-119,2);
 mark('Faculty Housing',386,845,10,106,55,2);
 mark('LICAI',213,1142,23,216,-135,1);
 mark('Cricket Ground',50,1533,3,202,-67,0);
-mark('Main Entrance',592,35,8.7,104,136,2);
+mark('Main Entrance',594,36,8.7,104,136,2);
 mark('Guest House',385,681,10,78,29);
 mark('Faculty Family Park',368,783,4,82,60);
 mark('Food Court',692,662,6,69,128);
@@ -1329,7 +1329,7 @@ function view(k){
  const aim=(p,t)=>({p:new T.Vector3(...p),t:new T.Vector3(...t)});
  if(k==='region')return gaze(570,904,0,0,850,Math.max(4090,4110/r));
  if(String(k).startsWith('area-')){
-  const [,u,v]=LNRegion.places[+k.slice(5)],m=Math.max(1,.72/r);
+  const [u,v]=LNRegion.targets[+k.slice(5)],m=Math.max(1,.72/r);
   return gaze(...LNRegion.toPlan([u,v]),0,-155*m,295*m,146*m)
  }
  if(k==='drone'){let t=plan(752,469,3);return {p:t.clone().add(delta(-117,-439,143).multiplyScalar(Math.max(1,.85/r))),t}}
@@ -1383,13 +1383,12 @@ for(const [i,l] of campusLabels.entries()){
 }
 place.onchange=()=>go(place.value||'drone');labelsBtn.onclick=()=>{showLabels=!showLabels;labelsBtn.setAttribute('aria-pressed',String(showLabels));fresh()};
 const sorted=campusLabels.slice().sort((a,b)=>a.priority-b.priority);
-const outerLabels=LNRegion.places.map(([name,u,v],i)=>{
- const el=document.createElement('button'),key=i?'area-'+i:'campus';
- el.className='landmark regional';el.textContent=name;el.style.visibility='hidden';
- el.onclick=()=>go(key);layer.appendChild(el);
- if(i)opt(key,'Around campus · '+name);
- return {el,pos:plan(...LNRegion.toPlan([u,v]),5)}
-});
+// Keep only the campus anchor in the wide view.
+const campusAnchor=document.createElement('button');
+campusAnchor.className='landmark regional';campusAnchor.textContent='LNMIIT';
+campusAnchor.style.visibility='hidden';campusAnchor.onclick=()=>go('campus');
+layer.appendChild(campusAnchor);
+const overviewLabels=[{el:campusAnchor,pos:plan(...LNRegion.toPlan(LNRegion.targets[0]),5)}];
 
 function projectLabels(){if(walking){layer.hidden=true;return}
  let dist=camera.position.distanceTo(controls.target),enabled=showLabels&&dist>95;
@@ -1398,8 +1397,8 @@ function projectLabels(){if(walking){layer.hidden=true;return}
  const [cx,cy]=invPlan(controls.target.x,controls.target.z);
  const wide=currentView==='region'||String(currentView).startsWith('area-')||
   (currentView==='free'&&(dist>2150||cx< -250||cy< -100||cx>1420||cy>1850));
- for(const l of (wide?sorted:outerLabels))l.el.style.visibility='hidden';
- for(const l of (wide?outerLabels:sorted)){
+ for(const l of (wide?sorted:overviewLabels))l.el.style.visibility='hidden';
+ for(const l of (wide?overviewLabels:sorted)){
   const p=l.pos.clone().project(camera),x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2-15,w=l.el.offsetWidth/2+5;
   const visible=p.z>-1&&p.z<1&&count<(innerWidth<640?5:currentView==="drone"?8:11)&&x>w+5&&x<innerWidth-w-5&&y>35&&y<innerHeight-19&&(!safe.some(q=>x+w>q.left-5&&x-w<q.right+5&&y+16>q.top-5&&y-30<q.bottom+5))&&(dist>170||l.pos.distanceTo(controls.target)>36);
   l.el.style.visibility=visible?'visible':'hidden';if(visible){count++;l.el.style.transform='translate3d('+Math.round(x-l.el.offsetWidth/2)+'px,'+Math.round(y-28)+'px,0)';safe.push({left:x-w,right:x+w,top:y-28,bottom:y+9})}
@@ -1493,14 +1492,14 @@ function enterWalk(){
  document.body.classList.add('walking');$('walkStart').blur();
  let i=currentView==='aerial'||['top','stair','eye','ahead'].includes(currentView)?0:Number(currentView);
  if(currentView==='region'||String(currentView).startsWith('area-')){
-  const [,u,v]=LNRegion.places[currentView==='region'?3:+currentView.slice(5)];
+  const [u,v]=LNRegion.targets[currentView==='region'?3:+currentView.slice(5)];
   const {point,at}=roadPoint(LNRegion.toPlan([u,v]));
   jumpTo(20);[wx,wy]=point;yaw=heading(throughRoad[Math.floor(at)],throughRoad[Math.floor(at)+1]);pitch=.01;
  }else if(Number.isInteger(i)&&stops[i])jumpTo(i);
  else if(lastWalk){[wx,wy,yaw,pitch]=lastWalk;resetMove()}
  else jumpTo(0);
  $('hintWalk').hidden=false;$('notice').hidden=true;
- if(onHighway(pos()))notifyWalk('Mittal College Road · Choose a campus stop in Places');
+ if(onHighway(pos()))notifyWalk('Choose a campus stop in Places');
  if(matchMedia('(pointer: coarse)').matches)$('hintWalk').textContent='Drag the stick to walk · Swipe to look · Tap a path';
  else if(innerWidth<860)$('hintWalk').textContent='Arrows to walk · Drag to look · Tap a path';
  else $('hintWalk').textContent='↑ ↓ Walk  ·  ← → Turn  ·  Drag to look  ·  Click the ground to walk';
@@ -1840,7 +1839,8 @@ function updateHUD(){
   present.push({el,d,x,y,i})
  }
  const abroad=onHighway(here);
- $('area').textContent=abroad?'Mittal College Road':shortNames[nearest];$('areaLabel').textContent=abroad?'Outside campus':best>34?'Nearest landmark':'Near';
+ $('area').textContent=abroad?shortNames[20]:shortNames[nearest];
+ $('areaLabel').textContent=abroad?distanceText(dist2d(here,spots[20])*S)+' from':best>34?'Nearest landmark':'Near';
  let boxes=[];
  for(let {el,d,x,y,i} of present.sort((a,b)=>a.d-b.d)){
   if(boxes.length>=(innerWidth<690?2:4))break;

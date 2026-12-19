@@ -22,11 +22,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9b08a;color:var(--in
 
 body{background:#cfb28d}
 
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#view{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
 
 .panel{position:fixed;z-index:3;background:var(--panel);color:var(--ink);box-shadow:0 9px 35px #28160833,0 2px 4px #2d170e1c;border:1px solid #fff8;border-radius:16px;backdrop-filter:blur(16px);transition:opacity .3s}
 
-.panel{top:20px;left:20px;width:294px;padding:16px;max-height:calc(100dvh - 128px);overflow:auto}
+
 
 h1{font:700 23px/1.1 "Red Hat Display",sans-serif;letter-spacing:-.6px;margin:0}
 
@@ -51,7 +51,7 @@ select{width:100%;background:#fffbf4;font-size:14px;height:38px}
 
 
 
-#map-labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#map-labels{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
 
 .landmark{position:absolute;pointer-events:auto;will-change:transform;background:#231c17db;color:#fffaf0;font-size:12px;white-space:nowrap;min-height:26px;padding:4px 9px;border-radius:7px;border:1px solid #fffbeb80;box-shadow:0 2px 9px #1e0d0738}
 
@@ -68,18 +68,26 @@ a{color:inherit}
 
 
 
-@media(max-width:640px){.panel{top:12px;left:12px;max-width:calc(100vw - 24px);padding:12px 14px}
-h1{font-size:20px}
-.landmark{font-size:11px}
+/* Keep the projected map full bleed. Only the controls need safe margins. */
+:root{
+ --gap:18px;--vh:100vh;
+ --left:calc(var(--gap) + env(safe-area-inset-left,0px));
+ --right:calc(var(--gap) + env(safe-area-inset-right,0px));
+ --top:calc(var(--gap) + env(safe-area-inset-top,0px));
+ --bottom:calc(var(--gap) + env(safe-area-inset-bottom,0px));
+ --usable:calc(100vw - var(--left) - var(--right))
 }
-
-
+@supports(height:100dvh){:root{--vh:100dvh}}
+@media(max-width:900px),(max-height:600px){:root{--gap:10px}}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,select,summary{touch-action:manipulation}
+@media(max-width:640px){.landmark{font-size:11px}}
 
 #walkStart,#walkUI,#walkSheet{--cream:#fff8eb;--rust:#903d28;--shadow:0 4px 22px #27140930,0 1px 4px #1c110f19}
 
 #walkStart,.walkHUD,#walkSheet{font:500 14px/1.32 "Red Hat Text",sans-serif;color:#38251c}
 
-#walkStart{position:fixed;z-index:4;right:20px;bottom:20px;padding:6px 20px 6px 7px;color:white;font-weight:700;font-size:16px;background:#89341f;border:1px solid #ffdfb585;border-radius:18px;display:flex;align-items:center;gap:11px;box-shadow:var(--shadow)}
+#walkStart{position:fixed;z-index:4;right:var(--right);bottom:var(--bottom);padding:6px 20px 6px 7px;color:white;font-weight:700;font-size:16px;background:#89341f;border:1px solid #ffdfb585;border-radius:18px;display:flex;align-items:center;gap:11px;box-shadow:var(--shadow)}
 
 #walkStart:hover{background:#672719;transform:translateY(-2px)}
 
@@ -87,7 +95,7 @@ h1{font-size:20px}
 
 .portrait img{width:167%;max-width:none;display:block;position:relative;left:-33.5%;top:-1%}
 
-#walkUI{display:none;pointer-events:none;position:fixed;inset:0;z-index:5;touch-action:none;user-select:none}
+#walkUI{display:none;pointer-events:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;touch-action:none;user-select:none}
 
 body.walking #walkUI{display:block}
 
@@ -99,7 +107,7 @@ body.walking #view:active{cursor:grabbing}
 
 .walkHUD{position:absolute;display:flex;align-items:center;gap:7px;pointer-events:auto;background:#fff9eff5;border-radius:17px;box-shadow:var(--shadow);border:1px solid #fff8ed92;padding:6px}
 
-#walkUI button,#walkSheet button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#39281e;min-height:42px;touch-action:manipulation;border:0;border-radius:11px;white-space:nowrap}
+#walkUI button,#walkSheet button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#39281e;min-height:44px;touch-action:manipulation;border:0;border-radius:11px;white-space:nowrap}
 
 #walkUI button:hover,#walkSheet button:hover{background:#e8d5c4}
 
@@ -109,7 +117,7 @@ body.walking #view:active{cursor:grabbing}
 
 #walkUI button.hot:hover,#walkSheet button.hot:hover{background:#672615}
 
-#where{left:18px;top:18px;padding-right:12px;gap:10px}
+#where{left:var(--left);top:var(--top);padding-right:12px;gap:10px}
 
 #where #guideFace{padding:0;border-radius:50%;min-height:0}
 
@@ -117,13 +125,13 @@ body.walking #view:active{cursor:grabbing}
 
 #area{display:block;font:700 17px "Red Hat Display";line-height:1.23;max-width:225px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
-#actions{right:18px;top:18px;gap:2px}
+#actions{right:var(--right);top:var(--top);gap:2px}
 
 #actions>button{padding:0 12px}
 
 #actions button:last-child{border-left:1px solid #dacabe;border-radius:0 11px 11px 0}
 
-#mapPeek{right:18px;bottom:18px;flex-direction:column;gap:4px;padding:5px;width:183px}
+#mapPeek{right:var(--right);bottom:var(--bottom);flex-direction:column;gap:4px;padding:5px;width:183px}
 
 #mapPeek canvas{width:100%;height:auto;display:block;border-radius:12px}
 
@@ -131,7 +139,7 @@ body.walking #view:active{cursor:grabbing}
 
 #mapPeek #places{width:100%}
 
-#padBox{bottom:22px;left:22px;background:none;box-shadow:none;border:none;flex-direction:column;padding:0}
+#padBox{bottom:var(--bottom);left:var(--left);background:none;box-shadow:none;border:none;flex-direction:column;padding:0}
 
 #walkUI #stick{touch-action:none;background:rgba(37,27,20,.48);border:1.5px solid #fff9;box-shadow:var(--shadow);border-radius:50%;width:120px;height:120px;padding:0;position:relative;color:white;cursor:move}
 
@@ -145,15 +153,21 @@ body.walking #view:active{cursor:grabbing}
 
 #stick b:nth-child(4){transform:rotate(-135deg);left:12px;top:auto}
 
-#walkUI #pace{background:#fff9efed;border-radius:22px;padding:0 16px;min-height:38px}
+#walkUI #pace{background:#fff9efed;border-radius:22px;padding:0 16px;min-height:44px}
 
 #walkUI #pace[aria-pressed=true]{color:white;background:#89341f}
 
-#hintWalk,#routeBar,#notice{bottom:25px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 420px);text-align:center;font-size:14px}
+#hintWalk,#routeBar,#notice{
+ bottom:var(--bottom);left:calc((100% + var(--left) - var(--right))/2);transform:translateX(-50%);
+ width:max-content;max-width:calc(var(--usable) - 398px);text-align:center;font-size:14px
+}
+#routeBar button{flex:none}
+#routeBar>div{flex:1}
+#routeName,#remain{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
 #hintWalk,#notice{background:#251b16dd;color:#fff9ec;padding:12px 18px;border-radius:24px;pointer-events:none}
 
-#notice{bottom:95px}
+#notice{bottom:auto;top:calc(var(--top) + 73px);max-width:min(460px,var(--usable))}
 
 #routeBar{padding:6px 8px 6px 15px;text-align:left;gap:9px}
 
@@ -161,7 +175,7 @@ body.walking #view:active{cursor:grabbing}
 
 #walkUI [hidden],#walkSheet [hidden]{display:none!important}
 
-#pins{position:absolute;inset:0;overflow:hidden}
+#pins{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
 
 #walkUI .walkPin{pointer-events:auto;position:absolute;top:0;left:0;color:white;background:#302019df;box-shadow:var(--shadow);border-radius:10px;min-height:31px;font-size:13px;gap:8px;padding:6px 10px;white-space:nowrap;border:1px solid #fffb}
 
@@ -173,7 +187,10 @@ body.walking #view:active{cursor:grabbing}
 
 .walkPin:before{content:'';position:absolute;top:calc(100% + 13px);left:calc(50% - 3px);width:7px;height:7px;background:white;border-radius:50%}
 
-#walkSheet{background:#fff9ed;border-radius:23px;border:0;box-shadow:0 20px 100px #1f100957;width:min(760px,95vw);max-height:94dvh;padding:20px;overscroll-behavior:contain}
+#walkSheet{background:#fff9ed;border-radius:23px;border:0;box-shadow:0 20px 100px #1f100957;position:fixed;right:env(safe-area-inset-right,0px);bottom:auto;left:env(safe-area-inset-left,0px);
+ margin:auto;top:calc(var(--sheet-top,0px) + (var(--visible,var(--vh)) + var(--top) - var(--bottom))/2);transform:translateY(-50%);
+ width:min(760px,var(--usable));max-width:none;max-height:calc(var(--visible,var(--vh)) - var(--top) - var(--bottom));
+ padding:0 var(--sheet-pad) var(--sheet-pad);--sheet-pad:20px;overflow:auto;overscroll-behavior:contain}
 
 #walkSheet::backdrop{background:#23191570;backdrop-filter:blur(5px)}
 
@@ -181,19 +198,19 @@ body.walking #view:active{cursor:grabbing}
 
 #walkSheet h3{font-size:18px;margin:0}
 
-#walkSheet header{margin-bottom:14px}
+#walkSheet header{position:sticky;top:0;z-index:1;background:#fff9ed;padding:var(--sheet-pad) 0 12px}
 
-#walkSheet #closeSheet{font-size:24px;width:42px;background:#f0e5d6;border-radius:50%}
+#walkSheet #closeSheet{font-size:24px;flex:0 0 44px;background:#f0e5d6;border-radius:50%}
 
 #selector{display:grid;grid-template-columns:1fr 1.23fr;gap:16px}
 
 #findPlace{font:500 16px "Red Hat Text";width:100%;padding:10px 12px;border:1px solid #cdb5a0;border-radius:11px;background:#fffdf7;color:#30231b}
 
-#placeList{height:min(44dvh,358px);overflow-y:auto;margin-top:8px;overscroll-behavior:contain}
+#placeList{height:clamp(96px,calc(var(--visible,var(--vh)) - 240px),358px);overflow-y:auto;margin-top:8px;overscroll-behavior:contain}
 
-#placeList button{display:flex;width:100%;justify-content:space-between;text-align:left;padding:8px 10px;font-size:14px;white-space:normal;line-height:1.2}
+#walkSheet #placeList button{display:flex;overflow-wrap:anywhere;width:100%;justify-content:space-between;text-align:left;padding:8px 10px;font-size:14px;white-space:normal;line-height:1.2}
 
-#placeList button span{color:#785743;font-size:13px;white-space:nowrap}
+#placeList button span{flex:none;color:#785743;font-size:13px;white-space:nowrap}
 
 #placeList button[aria-pressed=true]{background:#eedcca;color:#852f1c}
 
@@ -203,9 +220,9 @@ body.walking #view:active{cursor:grabbing}
 
 #targetRow{display:flex;justify-content:space-between;align-items:center;gap:9px;border-top:1px solid #dbcab7;margin-top:15px;padding-top:14px}
 
-#targetRow>div{flex:1}
+#targetRow>div{flex:1;overflow-wrap:anywhere}
 
-#targetRow button{min-height:45px;padding:0 17px;background:#efdfca}
+#walkSheet #targetRow button{flex:none;min-height:45px;padding:0 17px;background:#efdfca}
 
 #how{display:grid;grid-template-columns:1fr 2.35fr;gap:18px;align-items:center;font-size:15px}
 
@@ -221,68 +238,78 @@ body.walking #view:active{cursor:grabbing}
 
 #moreControls button[aria-pressed=true]{background:#863920;color:white}
 
-@media(max-width:790px),(max-height:510px){
- #where{top:10px;left:10px;padding:4px 8px 4px 4px;gap:6px;max-width:calc(100% - 164px)}
-
+/* Use the space above the thumb controls in portrait, between them in landscape. */
+@media(max-width:900px),(max-height:600px){
+ #where{padding:3px 7px 3px 3px;gap:6px;max-width:calc(var(--usable) - 146px)}
  #where>div{overflow:hidden}
-#where small{font-size:10px}
-#area{font-size:15px}
-
- #actions{right:10px;top:10px;padding:3px;gap:0}
-#actions>button{width:44px;padding:0}
-
+ #where small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #area{font-size:15px}
+ #actions{padding:3px;gap:0}
+ #actions>button{width:44px;padding:0}
  #actions span{display:none}
-.portrait{width:41px;height:41px}
-
- #mapPeek{right:10px;bottom:12px;width:136px;gap:2px}
-
- #mapPeek #places{min-height:36px}
-
- #padBox{left:13px;bottom:14px}
-#walkUI #stick{width:104px;height:104px}
-
- #hintWalk,#routeBar,#notice{max-width:calc(100vw - 30px);bottom:181px;width:max-content;font-size:13px}
-
- #notice{bottom:auto;top:71px;max-width:96vw}
-
- #hintWalk{padding:9px 14px}
-
- #walkSheet{padding:14px}
-
- #walkStart{right:12px;bottom:12px;padding:7px 12px 7px 5px;font-size:14px;gap:6px}
-
- 
- 
+ .portrait{width:44px;height:44px}
+ #where #guideFace{flex:none}
+ #mapPeek{width:132px;gap:2px}
+ #walkUI #stick{width:104px;height:104px}
+ #hintWalk,#routeBar{max-width:var(--usable);bottom:calc(var(--bottom) + 166px);font-size:13px}
+ #hintWalk,#notice{padding:9px 14px}
+ #notice{top:calc(var(--top) + 60px)}
+ #routeBar{gap:4px;padding:4px 4px 4px 10px}
+ #walkSheet{--sheet-pad:12px;border-radius:17px}
+ #walkSheet header{padding:8px 0}
+ #walkSheet h2{font-size:21px}
+ #walkSheet h3{font-size:16px}
+ #selector{gap:10px}
+ #targetRow{gap:6px;margin-top:8px;padding-top:8px}
+ #walkSheet #targetRow button{padding:0 10px}
 }
-
-@media(max-width:600px){
- #selector{display:flex;flex-direction:column-reverse;gap:9px}
-
- #mapHolder{height:24dvh}
-#placeList{height:26dvh}
-
- #targetRow{flex-wrap:wrap;margin-top:7px;padding-top:8px}
-#targetRow>div{flex-basis:100%}
-#targetRow button{flex:1}
-
+@media(min-width:590px) and (max-width:900px),(min-width:590px) and (max-height:600px){
+ #hintWalk,#routeBar{bottom:var(--bottom);max-width:calc(var(--usable) - 284px)}
+}
+@media(max-height:490px){
+ #mapPeek{width:112px}
+ #walkUI #stick{width:90px;height:90px}
+ #walkSheet header{padding:4px 0}
+ #placeList{height:clamp(84px,calc(var(--visible,var(--vh)) - var(--top) - var(--bottom) - 199px),240px)}
+}
+@media(max-width:589px) and (min-height:491px),(max-width:469px){
+ #selector{display:flex;flex-direction:column-reverse}
+ #mapHolder{height:clamp(110px,calc(var(--visible,var(--vh)) * .27),280px)}
+ #placeList{height:clamp(106px,calc(var(--visible,var(--vh)) * .73 - var(--top) - var(--bottom) - 266px),320px)}
+ #targetRow{flex-wrap:wrap}
+ #targetRow>div{flex-basis:100%}
+ #walkSheet #targetRow button{flex:1;padding:0 3px}
  #how{display:block;font-size:14px}
-#how img{float:right;width:72px;max-height:143px;margin:0 0 8px 8px}
-
+ #how img{float:right;width:72px;max-height:143px;margin:0 0 8px 8px}
+ #findPlace:focus{outline-color:var(--rust)}
+ #walkSheet[data-keyboard] #mapHolder{display:none}
+ #walkSheet[data-keyboard] #placeList{height:clamp(80px,calc(var(--visible) - var(--top) - var(--bottom) - 250px),240px)}
+}
+@media(max-width:589px) and (max-height:490px){
+ #hintWalk,#routeBar{bottom:auto;top:calc(var(--top) + 60px)}
+ #notice{top:calc(var(--top) + 121px)}
+ #selector{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+ #mapHolder{height:auto}
+ #placeList{height:clamp(68px,calc(var(--visible,var(--vh)) - var(--top) - var(--bottom) - 201px),210px)}
+ #walkSheet #placeList button{padding:6px;font-size:13px}
+}
+@media(max-width:469px) and (max-height:490px){
+ #selector{grid-template-columns:1.7fr 1fr}
+ #placeList{height:clamp(68px,calc(var(--visible,var(--vh)) - var(--top) - var(--bottom) - 247px),190px)}
+ #placeList button span{display:none}
+ #walkSheet #findPlace{padding:9px 5px}
+ #walkSheet[data-keyboard] #selector{display:block}
+}
+@media(max-width:355px){
+ #where small{display:none}
+ #where{gap:4px}
+ #area{font-size:13px;white-space:normal;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #mapPeek{width:111px}
+ #routeBar button{padding:0 6px}
 }
 
-@media(max-width:375px){#walkStart{font-size:13px;padding-right:8px}
-}
 
-@media(max-height:510px){#hintWalk,#routeBar{bottom:10px;max-width:calc(100vw - 310px)}
-#mapPeek{width:115px}
-#placeList{height:30dvh}
-#walkSheet{max-height:97dvh}
-#walkSheet header{margin:0 0 6px}
-}
-
-
-
-#northSheet{position:fixed;inset:0;z-index:40;background:#f1eadc;color:#372319;display:grid;grid-template-columns:minmax(252px,310px) 1fr;isolation:isolate}
+#northSheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#f1eadc;color:#372319;display:grid;grid-template-columns:clamp(252px,25vw,310px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);isolation:isolate;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 
 #northSheet[hidden]{display:none}
 
@@ -310,44 +337,49 @@ body.walking #view:active{cursor:grabbing}
 
 #northSheet .note{margin:0;font-size:13px;color:#775945}
 
-#northSheet section{overflow:hidden;position:relative;touch-action:none;background:radial-gradient(ellipse at center,#faf5e9,#eee6d6)}
+#northSheet section{display:flex;min-height:0;flex-direction:column;overflow:hidden;position:relative;touch-action:none;background:radial-gradient(ellipse at center,#faf5e9,#eee6d6)}
 
-#siteDrawing{height:100%;width:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+#siteDrawing{height:0;flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:grab;user-select:none}
 
 #siteDrawing:active{cursor:grabbing}
 .mapSpot{cursor:pointer}
 .mapSpot:is(:hover,:focus,.picked) .target{fill:#a83f1e;stroke-width:6px;r:29px}
 
-#northSheet .magnify{position:absolute;bottom:16px;right:16px;display:flex;align-items:center;background:#fffaf2;border:1px solid #66362224;border-radius:13px;box-shadow:0 4px 12px #311a1414}
+#northSheet .magnify{flex:none;align-self:center;margin:6px 0 var(--gap);display:flex;align-items:center;background:#fffaf2;border:1px solid #66362224;border-radius:13px;box-shadow:0 4px 12px #311a1414}
 
-#northSheet .magnify button{padding:0;width:42px;border:0;font-weight:700;font-size:21px}
+#northSheet .magnify button{padding:0;width:44px;border:0;font-weight:700;font-size:21px}
 #northSheet .magnify #fitSite{font-size:14px}
 
-@media(max-width:740px),(max-height:490px){
- #northSheet{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-
- #northSheet aside{padding:12px;gap:7px;display:grid;align-items:center;grid-template-columns:1fr auto}
-
- #northSheet h2{font-size:20px;margin:0}
-
- #northSheet .mapOver,#northSheet .mapKey,#northSheet .note,#northSheet label{display:none}
-
- #northSheet .mapSelect{display:flex;grid-row:2;grid-column:1/-1;gap:6px}
-
- #northSheet select{margin:0;height:40px;font-size:14px}
-
- #northSheet button{width:auto;min-height:40px;white-space:nowrap;font-size:14px}
-
- #northSheet .compare{grid-column:1;grid-row:3;align-self:center;margin:0;font-size:13px}
-
- #northSheet #returnCampus{grid-column:2;grid-row:1;font-size:13px}
-
+#northSheet aside>*{flex:none}
+#northSheet button,#northSheet select{min-height:44px}
+#northSheet select{font-size:16px}
+@media(max-height:670px),(max-width:1024px){
+ #northSheet{grid-template-columns:clamp(200px,29vw,254px) minmax(0,1fr)}
+ #northSheet aside{padding:12px;gap:10px}
+ #northSheet h2{font-size:21px;margin:0}
+ #northSheet .mapKey,#northSheet .note,#northSheet .mapOver{display:none}
+ #northSheet #returnCampus{order:-1}
+ #northSheet .compare{font-size:13px}
 }
+@media(max-width:559px),(orientation:portrait) and (max-width:1024px){
+ #northSheet{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,max-content) minmax(120px,1fr)}
+ #northSheet aside{padding:8px 10px;gap:6px;display:grid;align-items:center;grid-template-columns:1fr auto}
+ #northSheet h2{font-size:19px}
+ #northSheet label{display:none}
+ #northSheet .mapSelect{display:flex;grid-row:2;grid-column:1/-1;gap:6px}
+ #northSheet select{margin:0}
+ #northSheet button{width:auto;white-space:nowrap;font-size:13px}
+ #northSheet .compare{grid-column:1/-1;grid-row:3;margin:0}
+ #northSheet #returnCampus{grid-column:2;grid-row:1}
+}
+@media(max-height:490px){#northSheet .magnify{margin:2px 0 4px}}
 
 /* Campus explorer */
 :root{--accent:#87382e;--ink:#1c2b3b;--muted:#536173;--line:#24374728;--panel:#fffefbf5}
-.panel{border-radius:15px;padding:17px;width:307px;max-height:calc(100dvh - 44px);box-shadow:0 8px 32px #091c3126}
-.panel header{gap:11px}
+.panel{display:flex;flex-direction:column;top:var(--top);left:var(--left);max-width:var(--usable);
+ border-radius:15px;padding:17px;width:307px;max-height:calc(var(--vh) - var(--top) - var(--bottom));box-shadow:0 8px 32px #091c3126}
+.panel header{gap:11px;flex:none}
+#bodyControls{min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px;margin:-3px}
 .panel header img{width:38px}
 .panel header div{flex:1}
 .panel h1{letter-spacing:-.35px;font-size:21px}
@@ -375,14 +407,7 @@ body.walking #view:active{cursor:grabbing}
 #northSheet #returnCampus{color:white;background:#20384d}
 #fallback{font-size:13px;line-height:1.3;color:#5d3e32;grid-column:1/-1;margin:0}
 #northSheet button[hidden]{display:none}
-@media(max-width:640px),(max-height:470px){
- .panel{padding:11px 13px;max-height:calc(100dvh - 95px);width:292px}
- .panel:has(#bodyControls[hidden]){width:242px}
- .panel h1{font-size:19px}
- #walkStart{font-size:15px;padding:11px 15px}
- .panel header img{width:34px}
- .panel .grp button{min-height:36px}
-}
+
 
 #v-region{display:block;width:100%;margin-top:12px;background:#edf3ed;color:#254e41;font-size:14px;min-height:38px;border:1px solid #b5c9bc}
 #v-region:hover,#v-region[aria-pressed=true]{background:#235047;color:white}
@@ -390,26 +415,50 @@ body.walking #view:active{cursor:grabbing}
 #northSheet .magnify #widePlan[aria-pressed=true]{background:#235047;color:white}
 .landmark.regional{background:#21463f;color:#fffefa;border-color:#ffffff8c}
 
-/* Golden-hour loading screen. The illustration has no embedded type. */
+@media(max-width:900px),(max-height:600px),(pointer:coarse){
+ .panel{width:326px;padding:9px 12px 12px}
+ .panel header{gap:8px}
+ .panel header img{width:34px}
+ .panel h1{font-size:19px}
+ .panel h2{margin:11px 0 5px}
+ .panel .grp button,#place,#min,#v-region,#northPlan{min-height:44px}
+ .panel .grp button{flex:auto;white-space:normal;line-height:1.12}
+ #min{flex:0 0 44px;background:#edf0f2}
+ #place{font-size:16px}
+ #walkStart{font-size:15px;padding:11px 15px}
+}
+@media(max-width:900px),(max-height:600px){
+ .panel[data-collapsed]{width:250px;padding:6px 6px 6px 10px}
+}
+@media(max-width:540px){
+ .panel{width:var(--usable);max-height:calc(var(--vh) - var(--top) - var(--bottom) - 60px)}
+}
+@media(max-width:355px){
+ .panel header img{width:28px}
+ .panel .grp button{font-size:12px}
+ .panel header{gap:5px}
+}
+
+/* The same Golden hour camera as the interactive view, without the labels. */
 #status{
- position:fixed;inset:0;isolation:isolate;overflow:hidden;z-index:10;
+ position:fixed;top:0;right:0;bottom:0;left:0;isolation:isolate;overflow:hidden;z-index:10;
  background:linear-gradient(165deg,#f6b56e,#9b522e 38%,#302717 74%,#18150e);
  color:#fffdf6;user-select:none;touch-action:none;
  transition:opacity .58s cubic-bezier(.4,0,.18,1) .12s
 }
 #status.revealed{opacity:0;pointer-events:none}
-#status::before,#status::after{content:"";position:absolute;inset:0;z-index:-1}
+#status::before,#status::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1}
 #status::before{
- background:url(assets/golden-hour.webp) 54% 49% / cover no-repeat;
- transform-origin:64% 62%;animation:campusArrival 9s cubic-bezier(.16,.49,.25,1) both
+ background:url(assets/golden-hour.webp?model=1) 50% 52% / cover no-repeat;
+ transform-origin:50% 54%;animation:campusArrival 4s cubic-bezier(.16,.49,.25,1) both
 }
-@keyframes campusArrival{from{transform:scale(1)}to{transform:scale(1.055)}}
+@keyframes campusArrival{from{transform:scale(1.035)}to{transform:scale(1)}}
 #status::after{
  background:linear-gradient(0deg,rgba(18,15,8,.94),rgba(21,16,7,.57) 19%,transparent 49%),
  radial-gradient(ellipse at 0% 100%,rgba(24,16,7,.62),transparent 55%)
 }
 #status .revealContent{
- position:absolute;left:max(5.3vw,env(safe-area-inset-left));right:max(5.3vw,env(safe-area-inset-right));
+ position:absolute;left:max(5.3vw,var(--left));right:max(5.3vw,var(--right));
  bottom:calc(clamp(25px,5.7vh,84px) + env(safe-area-inset-bottom));
  text-shadow:0 2px 10px #180b0466
 }
@@ -424,9 +473,11 @@ body.walking #view:active{cursor:grabbing}
  transition:transform .22s cubic-bezier(.2,.65,.3,1)}
 #loadPercent{font:700 clamp(16px,min(2.35vw,3.65vh),36px)/1 "Red Hat Display",sans-serif;
  font-variant-numeric:tabular-nums;text-align:right;min-width:2.55em}
+@media not all and (min-aspect-ratio:17/20){
+ #status::before{background-image:url(assets/golden-hour-portrait.webp?model=1);background-position:50% 50%}
+}
 @media(orientation:portrait){
- #status::before{background-image:url(assets/golden-hour-portrait.webp);background-position:50% 40%;transform-origin:50% 58%}
- #status .revealContent{left:7vw;right:7vw}
+ #status .revealContent{left:max(7vw,var(--left));right:max(7vw,var(--right))}
  #status .wordmark{font-size:clamp(44px,12vw,86px)}
  #status .city{font-size:clamp(12px,3.55vw,24px)}
  #status .meterRow{margin-top:3.6vh}

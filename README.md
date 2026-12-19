@@ -29,7 +29,7 @@ Choose [Daylight](https://lnmiit-3d-map.vercel.app/?light=noon), [Golden hour](h
 
 ## Loading screen
 
-The opening artwork is an illustration of the campus at sunset. The browser chooses a landscape or portrait WebP. The gold bar estimates progress from completed setup stages, including module loading, texture generation, geometry and the first render. The map accepts input as the artwork fades. Reduced motion skips the animation, and the plan remains accessible without WebGL.
+The loading screen uses two renders of the initial Golden hour aerial camera with labels and controls omitted. The browser preloads only the matching wide or tall WebP. The gold bar estimates progress from completed setup stages, including module loading, texture generation, geometry and the first render. The map accepts input as the image fades. Reduced motion skips the animation, and the plan remains accessible without WebGL.
 
 ## Project layout
 

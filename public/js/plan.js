@@ -31,7 +31,10 @@ function zoom(k,u=0,v=0){let z=Math.max(.25,Math.min(6,scale*k));x=u+(x-u)*z/sca
 function point(e){let b=drawing.getBoundingClientRect(),f=Math.min(b.width/1700,b.height/1950);return [(e.clientX-b.left-b.width/2)/f,(e.clientY-b.top-b.height/2)/f]}
 drawing.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0019),...point(e))};
 drawing.onpointerdown=e=>{if(!move.size)travel=0;move.set(e.pointerId,point(e));drawing.setPointerCapture(e.pointerId)};
-drawing.onpointermove=e=>{if(!move.has(e.pointerId))return;let a=move.get(e.pointerId),p=point(e);travel+=Math.hypot(p[0]-a[0],p[1]-a[1]);if(move.size===1){x+=p[0]-a[0];y+=p[1]-a[1];paint()}else if(move.size===2){let b=Array.from(move.values()).find(v=>v!==a);zoom(Math.hypot(p[0]-b[0],p[1]-b[1])/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),(p[0]+b[0])/2,(p[1]+b[1])/2)}move.set(e.pointerId,p)};
+drawing.onpointermove=e=>{if(!move.has(e.pointerId))return;let a=move.get(e.pointerId),p=point(e);travel+=Math.hypot(p[0]-a[0],p[1]-a[1]);if(move.size===1){x+=p[0]-a[0];y+=p[1]-a[1];paint()}else if(move.size===2){let b=Array.from(move.values()).find(v=>v!==a);
+ // Move with the pinch midpoint before scaling around its new position.
+ x+=(p[0]-a[0])/2;y+=(p[1]-a[1])/2;
+ zoom(Math.hypot(p[0]-b[0],p[1]-b[1])/Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])),(p[0]+b[0])/2,(p[1]+b[1])/2)}move.set(e.pointerId,p)};
 drawing.onpointerup=e=>{if(travel<16&&move.size===1){let pin=document.elementFromPoint(e.clientX,e.clientY)?.closest('.mapSpot');if(pin)pick(+pin.dataset.place)}move.delete(e.pointerId)};
 drawing.onpointercancel=drawing.onlostpointercapture=e=>move.delete(e.pointerId);
 pins.forEach((p,i)=>p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}});
@@ -42,5 +45,5 @@ el('startHere').onclick=()=>{close();document.dispatchEvent(new CustomEvent('vis
 el('returnCampus').onclick=close;
 document.addEventListener('DOMContentLoaded',()=>el('northPlan').onclick=()=>{root.dataset.wide=el('v-region').getAttribute('aria-pressed')==='true'?'1':'';location.hash='plan'});
 addEventListener('keydown',e=>{if(!root.hidden){e.stopImmediatePropagation();if(e.key==='Escape')close()}},true);
-addEventListener('resize',paint);addEventListener('hashchange',toggle);toggle()
+addEventListener('resize',()=>{move.clear();paint()});addEventListener('hashchange',toggle);toggle()
 })();

@@ -7,6 +7,35 @@ assert.strictEqual($('status')['aria-hidden'],'true');
 $('status').handlers.transitionend[0]({target:$('status'),propertyName:'opacity'});
 assert($('status').removed);
 console.log('Loading milestones and interactive handoff passed');
+// Simulate browser resizing, orientation changes and moving between displays.
+function viewport(w,h,dpr=1){
+ Object.assign(global,{innerWidth:w,innerHeight:h,devicePixelRatio:dpr});
+ for(const handle of events.resize)handle();
+ assert.strictEqual(camera.aspect,w/h);
+ const ratio=renderer.getPixelRatio();
+ assert(ratio<=dpr&&ratio*w*h*ratio<=(walking?1880000:4200000)+1)
+}
+for(const [w,h,dpr] of [[280,653,2],[320,568,2],[390,844,3],[844,390,3],[768,1024,2],[1024,768,2],[1366,768,1],[1920,1080,1],[3440,1440,1],[3840,2160,2]]){
+ viewport(w,h,dpr);
+ for(const k of ['drone','campus','map','aerial','top','region']){
+  go(k,true);render(0);
+  assert(camera.projectionMatrix.elements.every(Number.isFinite));
+  assert(controls.target.clone().project(camera).length()<1);
+  if(k==='campus'||k==='map')for(const [x,y] of outside){
+   const pt=plan(x,y,10).project(camera);
+   assert(Math.max(Math.abs(pt.x),Math.abs(pt.y))<1,k+' clipped at '+w+'x'+h)
+  }
+ }
+ if(w<=900||h<=600)assert(bodyControls.hidden)
+}
+viewport(390,844,3);go('drone',true);minBtn.onclick();spinOn(true);
+viewport(390,780,3);assert(!bodyControls.hidden&&controls.autoRotate);
+spinOn(false);enterWalk();viewport(844,390,3);assert(walking);leaveWalk();
+// Orbit damping can still change the azimuth, but the distance must fit the new screen.
+const restored=view('drone');
+assert(Math.abs(camera.position.distanceTo(controls.target)-restored.p.distanceTo(restored.t))<.001);
+viewport(1300,800);go('drone',true);collapse(false);
+console.log('Responsive cameras, controls and rendering budgets passed at 10 sizes');
 assert.strictEqual(campusLabels[6].name,'GH Extension');
 assert.strictEqual(campusLabels[7].name,'Girls’ Hostel (GH)');
 assert(spots[6][0]>1100 && spots[7][0]<650);

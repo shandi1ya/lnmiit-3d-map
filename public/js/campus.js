@@ -11,7 +11,6 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), smooth=(a,b,x)=>{const t=cla
 /* ---------- renderer, scene, camera ---------- */
 const canvas=document.getElementById('view');
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
@@ -1285,7 +1284,7 @@ scene.add(clouds);
 
 const hemi=new T.HemisphereLight();scene.add(hemi);
 const sun=new T.DirectionalLight();sun.castShadow=true;
-const SM=innerWidth<640?1536:3072;
+const SM=Math.min(innerWidth,innerHeight)<640?1536:3072;
 sun.shadow.mapSize.set(SM,SM);
 scene.add(sun);
 const fill=new T.DirectionalLight();scene.add(fill);
@@ -1451,11 +1450,16 @@ const fresh=()=>{dirty=1};
 
 function press(ids,on){for(const id of ids)document.getElementById(id).setAttribute('aria-pressed',String(id===on))}
 
-function collapse(val){bodyControls.hidden=val;minBtn.textContent=val?'+':'−';minBtn.setAttribute('aria-expanded',String(!val));minBtn.setAttribute('aria-label',(val?'Expand':'Collapse')+' map controls');fresh()}
-minBtn.onclick=()=>collapse(!bodyControls.hidden);collapse(innerWidth<640||innerHeight<470);
+function collapse(val){
+ if(val)panel.dataset.collapsed='';else delete panel.dataset.collapsed;
+ bodyControls.hidden=val;minBtn.textContent=val?'+':'−';minBtn.setAttribute('aria-expanded',String(!val));minBtn.setAttribute('aria-label',(val?'Expand':'Collapse')+' map controls');fresh()}
+const smallScreen=()=>innerWidth<=900||innerHeight<=600;
+let compact=smallScreen();
+minBtn.onclick=()=>collapse(!bodyControls.hidden);
+collapse(compact);
 
 function view(k){
- let r=Math.max(.38,innerWidth/innerHeight),fit=Math.max(1,1.45/r);
+ const r=Math.max(.26,camera.aspect);
  const gaze=(x,y,h,dx,dy,dh)=>{let t=plan(x,y,h);return {t,p:t.clone().add(delta(dx,dy,dh))}};
  const aim=(p,t)=>({p:new T.Vector3(...p),t:new T.Vector3(...t)});
  if(k==='region')return gaze(570,904,0,0,850,Math.max(4090,4110/r));
@@ -1478,11 +1482,14 @@ function view(k){
   const distance=clamp(25/r,24,55);
   return {p:entryEye(-distance,0,2.15),t:entryEye(0,0,4.04)}
  }
- if(k==='aerial')return aim([6,46,80],[0,2,-6]);
+ if(k==='aerial'||k==='top'){
+  const v=k==='top'?aim([0,105,.01],[0,0,0]):aim([6,46,80],[0,2,-6]);
+  v.p.sub(v.t).multiplyScalar(Math.max(1,.92/r)).add(v.t);
+  return v
+ }
  if(k==='eye')return aim([0,1.7,19],[0,3.2,-24]);
  if(k==='stair')return {p:polar(18.4,233*D2R,5.7),t:polar(20,292*D2R,2)};
  if(k==='ahead')return {p:polar(18.6,227*D2R,5.8),t:polar(19,20*D2R,1.5)};
- if(k==='top')return aim([0,105,.01],[0,0,0]);
  const l=campusLabels[Number(k)],a=l.angle*D2R,d=l.dist*Math.min(2,Math.max(1,1.03/r)),t=l.pos.clone().multiply(new T.Vector3(1,.44,1));
  return {p:t.clone().add(delta(Math.cos(a)*d*1.47,Math.sin(a)*d*1.47,d*.64)),t}
 }
@@ -1497,7 +1504,7 @@ function go(k,instant=false){if(walking)leaveWalk();
  controls.maxPolarAngle=String(k)==='20'?PI/2+.14:PI/2-.03;
  const v=view(k);press(viewButtons.map(a=>'v-'+a),'v-'+k);
  place.value=k==='aerial'?'0':viewButtons.includes(k)?'':k;
- if(innerWidth<640||String(k)==='20')collapse(true);
+ if(compact||String(k)==='20')collapse(true);
  if(instant||reduce){camera.position.copy(v.p);controls.target.copy(v.t);controls.update();tween=null}
  else{const d=v.p.distanceTo(camera.position);tween={p0:camera.position.clone(),p1:v.p,t0:controls.target.clone(),t1:v.t,start:performance.now(),dur:Math.min(2050,860+d*1.24),h:Math.min(143,d*.22)}}
  fresh()
@@ -1549,7 +1556,20 @@ function adapt(){
 }
 const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);const v=renderer.getDrawingBufferSize(new T.Vector2());resizePost(v.x,v.y);camera.aspect=w/h;camera.updateProjectionMatrix();fresh()}
+// Bound the post-processing buffers on high-density phones and large displays.
+function resize(){
+ const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+ const ratio=Math.min(devicePixelRatio||1,walking?1.24:1.5,Math.sqrt((walking?1880000:4200000)/(w*h)),4096/Math.max(w,h));
+ if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ renderer.setSize(w,h,false);
+ const v=renderer.getDrawingBufferSize(new T.Vector2());
+ resizePost(v.x,v.y);camera.aspect=w/h;camera.updateProjectionMatrix();fresh()
+}
+function refitView(){
+ if(currentView==='free')return;
+ const v=view(currentView);
+ tween=null;camera.position.copy(v.p);controls.target.copy(v.t);controls.update()
+}
 // Keep full-resolution campus data for the aerial mode, but submit nearby instances only at eye level.
 const localBatches=[];
 scene.traverse(o=>{
@@ -1618,7 +1638,7 @@ let shadowCenter=null;
 
 function enterWalk(){
  if(walking)return;
- restoreWalk={p:camera.position.clone(),t:controls.target.clone(),spin:controls.autoRotate,fov:camera.fov,ratio:renderer.getPixelRatio()};
+ restoreWalk={p:camera.position.clone(),t:controls.target.clone(),spin:controls.autoRotate,fov:camera.fov,aspect:camera.aspect};
  tween=null;spinOn(false);controls.enabled=false;walking=true;streets.visible=true;layer.hidden=true;
  document.body.classList.add('walking');$('walkStart').blur();
  let i=currentView==='aerial'||['top','stair','eye','ahead'].includes(currentView)?0:Number(currentView);
@@ -1634,7 +1654,6 @@ function enterWalk(){
  if(matchMedia('(pointer: coarse)').matches)$('hintWalk').textContent='Drag the stick to walk · Swipe to look · Tap a path';
  else if(innerWidth<860)$('hintWalk').textContent='Arrows to walk · Drag to look · Tap a path';
  else $('hintWalk').textContent='↑ ↓ Walk  ·  ← → Turn  ·  Drag to look  ·  Click the ground to walk';
- renderer.setPixelRatio(Math.min(1.24,devicePixelRatio,Math.sqrt(1880000/(innerWidth*innerHeight))));
  POST.ao=0;POST.bloom=0;renderer.shadowMap.autoUpdate=false;shadowCenter=null;
  resize();walkResize();fresh()
 }
@@ -1645,7 +1664,7 @@ function leaveWalk(){
  detailAround(null);document.body.classList.remove('walking');let b=restoreWalk;
  controls.enabled=true;camera.position.copy(b.p);camera.fov=b.fov;controls.target.copy(b.t);
  POST.ao=LIGHTS[activeLight].ao;POST.bloom=LIGHTS[activeLight].bloom;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
- renderer.setPixelRatio(b.ratio);resize();spinOn(b.spin);controls.update();fresh()
+ resize();if(b.aspect!==camera.aspect)refitView();spinOn(b.spin);controls.update();fresh()
 }
 
 function cameraMode(){
@@ -1660,6 +1679,7 @@ function looking(){lookUntil=performance.now()+1800;$('hintWalk').hidden=true;fr
 const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'];
 addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||sheet.open)return;
+ if(!walking&&compact&&e.code==='Escape'&&!bodyControls.hidden){collapse(true);minBtn.focus();return}
  if(!walking&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW'].includes(e.code)&&!e.target.closest('input,select,summary'))enterWalk();
  if(!walking)return;
  if(moveKeys.includes(e.code)){
@@ -1680,6 +1700,7 @@ function halt(){if(walking){resetMove();if(trip&&!trip.paused)pauseTrip()}}
 addEventListener('blur',halt);document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
 canvas.addEventListener('contextmenu',e=>{if(walking)e.preventDefault()});
 canvas.addEventListener('pointerdown',e=>{
+ if(!walking&&compact&&!bodyControls.hidden)collapse(true);
  if(!walking||sheet.open||drag)return;
  e.preventDefault();canvas.setPointerCapture(e.pointerId);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,n:0,start:performance.now(),click:e.button===0};
@@ -1780,8 +1801,21 @@ function drawMap(c,large=false){
 
 function drawBig(){
  if(!sheet.open||$('choosePlace').hidden)return;
- const r=big.getBoundingClientRect();big.width=Math.round(r.width*2);big.height=Math.round(r.height*2);drawMap(big,true)
+ const r=big.getBoundingClientRect();if(r.width<26||r.height<26)return;
+ big.width=Math.round(r.width*2);big.height=Math.round(r.height*2);drawMap(big,true)
 }
+
+// The on-screen keyboard can resize the visual viewport without resizing the page.
+function fitSheet(){
+ const v=window.visualViewport;
+ if(!sheet.open||!v)return;
+ sheet.toggleAttribute('data-keyboard',v.height<innerHeight-100&&v.scale===1);
+ sheet.style.setProperty('--visible',v.height+'px');
+ sheet.style.setProperty('--sheet-top',v.offsetTop+'px')
+}
+window.visualViewport?.addEventListener('resize',fitSheet);
+window.visualViewport?.addEventListener('scroll',fitSheet);
+if(window.ResizeObserver)new ResizeObserver(drawBig).observe($('mapHolder'));
 
 function selectDest(i){
  sel=i;$('targetTitle').textContent=campusLabels[i].name;
@@ -1811,7 +1845,7 @@ function openSheet(i){
  if(!walking||sheet.open)return;
  resetMove();$('hintWalk').hidden=true;$('notice').hidden=true;
  $('sheetTitle').textContent=i<0?'Walking controls':'Explore campus';$('how').hidden=i>=0;$('choosePlace').hidden=i<0;
- sheet.showModal();$('closeSheet').focus({preventScroll:true});
+ sheet.showModal();fitSheet();sheet.scrollTop=0;$('closeSheet').focus({preventScroll:true});
  if(i>=0){sel=i;$('findPlace').value='';filterPlaces();$('placeList').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
 }
 sheet.onclose=()=>{lastTime=0;fresh()};sheet.onclick=e=>{if(e.target===sheet){let r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}};
@@ -1966,19 +2000,26 @@ function updateHUD(){
   p.project(camera);
   if(p.z>1||p.z<0||Math.abs(p.x)>.99)continue;
   const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2-54;
-  if(y<80||y>innerHeight-145||x<70||x>innerWidth-70)continue;
+  if(y<6||y>innerHeight-56||x<5||x>innerWidth-5)continue;
   present.push({el,d,x,y,i})
  }
  const abroad=onHighway(here);
  $('area').textContent=abroad?shortNames[20]:shortNames[nearest];
  $('areaLabel').textContent=abroad?distanceText(dist2d(here,spots[20])*S)+' from':best>34?'Nearest landmark':'Near';
- let boxes=[];
- for(let {el,d,x,y,i} of present.sort((a,b)=>a.d-b.d)){
-  if(boxes.length>=(innerWidth<690?2:4))break;
-  let w=shortNames[i].length*3.6+34;
-  if(x-w<5||x+w>innerWidth-5||boxes.some(p=>Math.abs(p.y-y)<48&&Math.abs(p.x-x)<w+p.w+8))continue;
-  el.lastChild.textContent=distanceText(d);el.hidden=false;
-  el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translateX(-50%)';boxes.push({x,y,w})
+ // Measure the active layout once, including the joystick, route and notices.
+ const occupied=['where','actions','mapPeek','padBox','routeBar','hintWalk','notice']
+  .map($).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
+ for(const p of present){p.el.lastChild.textContent=distanceText(p.d);p.el.hidden=false}
+ for(const p of present)p.half=p.el.offsetWidth/2;
+ let shown=0;
+ for(const {el,x,y,half} of present.sort((a,b)=>a.d-b.d)){
+  const left=x-half,right=x+half,top=y,bottom=y+52;
+  if(shown>=(innerWidth<690?2:4)||left<5||right>innerWidth-5||
+   occupied.some(q=>left<q.right+6&&right>q.left-6&&bottom>q.top-6&&top<q.bottom+6)){
+   el.hidden=true;continue
+  }
+  el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translateX(-50%)';
+  occupied.push({left,right,top,bottom});shown++
  }
 }
 
@@ -1991,7 +2032,19 @@ function walkFrame(now){
  dirty=0;render(now/1000)
 }
 scene.add(sun.target);setLight(activeLight);resize();go(location.hash==='#gate'?'20':'drone',true);
-addEventListener('resize',()=>{resize();if(walking){walkResize();return}if(currentView!=='free')go(currentView,true);});
+addEventListener('resize',()=>{
+ const lastAspect=camera.aspect;
+ resize();
+ if(compact!==smallScreen()){
+  compact=smallScreen();
+  if(compact)collapse(true)
+ }
+ if(walking){
+  if((lastAspect<1)!==(camera.aspect<1))resetMove();
+  walkResize();return
+ }
+ if(lastAspect!==camera.aspect)refitView()
+});
 
 function render(t){
  if(!walking)adapt();

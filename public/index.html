@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>LNMIIT Jaipur · 3D Campus Map</title>
 <meta name="theme-color" content="#20384d">
 <meta name="description" content="Explore LNMIIT Jaipur from above or on foot. Visit 36 landmarks, follow walking routes and browse the interactive campus plan.">
@@ -10,8 +10,8 @@
 <meta property="og:description" content="Take a virtual walk from The Circle to the lecture halls, residences and sports grounds.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/campus.svg" type="image/svg+xml">
-<link rel="preload" href="assets/golden-hour.webp" as="image" media="(orientation: landscape)" fetchpriority="high">
-<link rel="preload" href="assets/golden-hour-portrait.webp" as="image" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" href="assets/golden-hour.webp?model=1" as="image" media="(min-aspect-ratio: 17/20)" fetchpriority="high">
+<link rel="preload" href="assets/golden-hour-portrait.webp?model=1" as="image" media="not all and (min-aspect-ratio: 17/20)" fetchpriority="high">
 <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="campus.css">
 <script defer src="js/loading.js"></script>
@@ -133,7 +133,7 @@
 
 <canvas id="view" aria-label="Interactive LNMIIT campus"></canvas><div id="map-labels"></div>
 <section class="panel" id="panel">
-<header><img src="assets/campus.svg" alt=""><div><h1>LNMIIT Jaipur</h1><small>3D Campus Map</small></div><button id="min" aria-label="Collapse map controls" aria-expanded="true">−</button></header>
+<header><img src="assets/campus.svg" alt=""><div><h1>LNMIIT Jaipur</h1><small>3D Campus Map</small></div><button id="min" aria-controls="bodyControls" aria-label="Collapse map controls" aria-expanded="true">−</button></header>
 <div id="bodyControls">
 <h2>Landmark</h2>
 <select id="place" aria-label="Go to a landmark"><option value="">Explore 36 landmarks</option></select>

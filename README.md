@@ -2,6 +2,8 @@
 
 A student-built virtual tour of the LNM Institute of Information Technology in Jaipur. Explore the campus from above, switch to a north-up plan or walk between 36 landmarks.
 
+[Walk from the gate at golden hour](https://lnmiit-3d-map.vercel.app/?light=gold#gate) · [Compare the same view at noon](https://lnmiit-3d-map.vercel.app/?light=noon#gate)
+
 See the [college website integration guide](INTEGRATION.md) for the lightweight embed, security headers and staging checklist.
 
 ## Deploy on Vercel

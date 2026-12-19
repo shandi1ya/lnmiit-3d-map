@@ -13,7 +13,24 @@ assert(clearLine([581,1015],[603,1015]));
 scene.traverse(o=>{if(o.isInstancedMesh)assert(o.instanceMatrix.array.every(Number.isFinite))});
 assert.strictEqual(campusLabels.length,36);
 assert.strictEqual(stops.length,campusLabels.length);
-for(let mode of ['noon','grey','gold','noon'])setLight(mode);
+// The visible sun, direct light and shadow direction must agree in both cameras.
+function checkLight(mode){
+ const preset=LIGHTS[mode];
+ assert.strictEqual(activeLight,mode);
+ assert.strictEqual($('l-'+mode)['aria-pressed'],'true');
+ assert.strictEqual(renderer.toneMappingExposure,preset.exposure);
+ assert.strictEqual(sun.shadow.radius,preset.softness);
+ assert.deepStrictEqual(grade.uniforms.look.value.toArray(),preset.grade);
+ assert.strictEqual(POST.ao,walking?0:preset.ao);
+ assert.strictEqual(POST.bloom,walking?0:preset.bloom);
+ assert(sun.position.clone().sub(sun.target.position).normalize().distanceTo(skyU.sunPosition.value)<1e-6);
+ assert(scene.fog.far>scene.fog.near);
+}
+for(const mode of ['noon','grey','gold','noon']){
+ $('l-'+mode).onclick();render(0);checkLight(mode)
+}
+assert(LIGHTS.gold.sun[1]<LIGHTS.noon.sun[1]);
+assert(LIGHTS.grey.softness>LIGHTS.noon.softness);
 for(let k of ['map','campus','drone','aerial','eye']){go(k,true);render(1);assert(Number.isFinite(camera.position.x))}
 for(let mesh of [fringe,forks,crownBatch]){
  assert(mesh.count>0);
@@ -27,6 +44,12 @@ for(let mat of [patch.material,windowM,masonry]){
 let ts=performance.now();let tick=(n=1)=>{for(let i=0;i<n;i++)frame(ts+=16)};
 if(!walking)enterWalk();
 tick(2);let origin=pos();
+for(const mode of ['grey','gold']){
+ $('timeWalk').onclick();tick(2);checkLight(mode)
+}
+leaveWalk();render(0);checkLight('gold');
+$('l-noon').onclick();enterWalk();tick(2);checkLight('noon');
+console.log('Lighting, shadow alignment and walking preset changes passed');
 const evt=(name,data)=>canvas.handlers[name].at(-1)({type:name,pointerId:3,button:0,clientX:570,clientY:420,preventDefault(){},...data});
 canvas.setPointerCapture=()=>{};pad.setPointerCapture=()=>{};
 evt('wheel',{deltaY:-150,deltaX:0,deltaMode:0});tick(95);assert(dist2d(origin,pos())>4);console.log('trackpad',dist2d(origin,pos())*S);

@@ -19,6 +19,8 @@ Import this repository into Vercel and keep the root directory at the repository
 
 ## Explore
 
+Choose [Daylight](https://lnmiit-3d-map.vercel.app/?light=noon), [Golden hour](https://lnmiit-3d-map.vercel.app/?light=gold) or [Overcast](https://lnmiit-3d-map.vercel.app/?light=grey). In walking mode, open the mascot controls to cycle through the same lighting options. A lighting link can include a landmark, such as [the entrance at golden hour](https://lnmiit-3d-map.vercel.app/?light=gold#gate).
+
 - Drag to orbit, right-drag to pan and scroll or pinch to zoom. Pick a label or select a landmark to focus on it.
 - Select **Walk campus** to start from the current landmark. Use the arrows or WASD, drag to look and click a point on the ground to move. Hold Shift to jog. On a phone, use the joystick and swipe to look around.
 - Press **M** for destinations, **C** to switch camera, **H** for help and **Esc** to return to the aerial view.

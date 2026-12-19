@@ -1434,7 +1434,7 @@ function draw(){renderer.setRenderTarget(beautyRT);renderer.render(scene,camera)
   fxaa.uniforms.tDiffuse.value=compRT.texture;pass(fxaa,fxRT);pass(grade,null)}
 const panel=document.getElementById('panel'),place=document.getElementById('place'),spin=document.getElementById('spin'),labelsBtn=document.getElementById('labels'),minBtn=document.getElementById('min'),layer=document.getElementById('map-labels'),bodyControls=document.getElementById('bodyControls');
 const initialLight=new URLSearchParams(location.search).get('light');
-let tween=null, showLabels=true, activeLight=Object.hasOwn(LIGHTS,initialLight)?initialLight:'noon',currentView='drone',dirty=1;
+let tween=null, showLabels=true, activeLight=Object.hasOwn(LIGHTS,initialLight)?initialLight:'gold',currentView='drone',dirty=1;
 const viewButtons=['drone','campus','map','aerial','region'],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fresh=()=>{dirty=1};
 

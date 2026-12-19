@@ -26,6 +26,7 @@ function checkLight(mode){
  assert(sun.position.clone().sub(sun.target.position).normalize().distanceTo(skyU.sunPosition.value)<1e-6);
  assert(scene.fog.far>scene.fog.near);
 }
+checkLight('gold');
 for(const mode of ['noon','grey','gold','noon']){
  $('l-'+mode).onclick();render(0);checkLight(mode)
 }

@@ -48,10 +48,9 @@ const pillarTex=tex(1024,1024,ashlar(false),1,3), pillarBump=tex(1024,1024,ashla
 const paveTex=tex(512,512,(g,w,h)=>{const n=4;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=rnd()*18-9;g.fillStyle=`rgb(${188+v},${126+v*.7},${106+v*.6})`;g.fillRect(i*w/n,j*h/n,w/n,h/n)}blot(g,w,h,30,20,80,['120,70,50','220,170,140'],.12);grain(g,w,h,12000,.12);g.strokeStyle='rgba(110,58,44,.45)';g.lineWidth=2;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*w/n,0);g.lineTo(i*w/n,h);g.stroke();g.beginPath();g.moveTo(0,i*h/n);g.lineTo(w,i*h/n);g.stroke()}},16,16);
 const grassTex=tex(512,512,(g,w,h)=>{g.fillStyle='#5f7438';g.fillRect(0,0,w,h);blot(g,w,h,60,20,80,['150,140,70','70,100,40','110,120,60'],.16);
   for(let i=0;i<30000;i++){const v=rnd();g.strokeStyle=`rgba(${55+v*95},${85+v*85},${25+v*35},.55)`;g.lineWidth=1;const x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*3,y-3-rnd()*4);g.stroke()}},.4,.4);
-const groundTex=tex(2048,2048,(g,w,h)=>{g.fillStyle='#9a8b5c';g.fillRect(0,0,w,h);
-  blot(g,w,h,160,80,280,['164,150,96','118,116,70','172,142,100','140,120,80','92,98,56','176,160,118'],.38);
-  blot(g,w,h,700,14,70,['84,90,48','150,126,88','182,164,116','108,94,60','70,78,44'],.32);
-  grain(g,w,h,80000,.12,2)},1,1);
+// Resume the original texture sequence so removing the old backdrop
+// leaves the procedural campus foliage and paving in their existing positions.
+seed=1032504952;
 const detailTex=tex(512,512,(g,w,h)=>{g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,w,h);for(let i=0;i<32000;i++){const v=80+rnd()*100|0;g.strokeStyle=`rgba(${v},${v},${v*.92|0},.5)`;g.lineWidth=1;const x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*4,y-2-rnd()*5);g.stroke()}},1,1,false);
 const asphaltTex=tex(512,512,(g,w,h)=>{g.fillStyle='#4b4845';g.fillRect(0,0,w,h);blot(g,w,h,40,20,90,['30,28,26','110,104,96'],.18);grain(g,w,h,40000,.22,2);g.strokeStyle='rgba(28,26,24,.35)';g.lineWidth=1.5;for(let i=0;i<10;i++){let x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){x+=(rnd()-.5)*60;y+=(rnd()-.5)*60;g.lineTo(x,y)}g.stroke()}},40,40);
 const flagTex=tex(1024,1024,(g,w,h)=>{g.fillStyle='#34424f';g.fillRect(0,0,w,h);const rh=64;for(let y=0;y<h;y+=rh){let x=-rnd()*80;while(x<w){const tw=56+Math.floor(rnd()*4)*28,v=rnd(),hue=205+rnd()*14,sat=10+rnd()*12,lig=31+v*14+(rnd()<.08?10:0);g.fillStyle=`hsl(${hue},${sat}%,${lig}%)`;g.fillRect(x+1.5,y+1.5,tw-3,rh-3);for(let i=0;i<50;i++){g.fillStyle=`rgba(${rnd()<.5?20:200},${rnd()<.5?30:210},${rnd()<.5?40:220},.08)`;g.fillRect(x+rnd()*tw,y+rnd()*rh,tw*.3*rnd(),2)}x+=tw}}},6,6);
@@ -97,9 +96,6 @@ const grass=M({map:grassTex,roughness:.95}), leafM=new T.MeshStandardMaterial({c
 const water=M({color:0x2f6f9c,roughness:.05,metalness:.2}), solar=M({color:0x131d30,roughness:.16,metalness:.6});
 const lampShade=M({color:0xffffff,emissive:0xffe2b0,emissiveIntensity:0}), metal=M({color:0x8a8680,roughness:.4,metalness:.7});
 const trunkM=M({color:0x4f3b2c,roughness:.95});
-const ground=M({map:groundTex,roughness:1});
-ground.onBeforeCompile=sh=>{sh.uniforms.detail={value:detailTex};sh.fragmentShader='uniform sampler2D detail;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=texture2D(detail,vUv*150.).rgb*2.;')};
-
 /* ---------- helpers ---------- */
 
 function add(mesh,cast=true,recv=true){mesh.castShadow=cast;mesh.receiveShadow=recv;scene.add(mesh);return mesh}
@@ -130,7 +126,6 @@ function tree(x,z,s){const h=(2.1+rnd()*.9)*s;trunks.push([x,z,s,h]);const rx=(1
     cards.push([x+dx*rx*rr,cy+dy*ry*rr,z+dz*rx*rr,dx,dy*.7+.25,dz,(1.15+rnd()*.75)*s,rnd()*PI*2,col])}}
 
 /* ---------- ground, roads and plaza ---------- */
-const g0=new T.Mesh(new T.PlaneGeometry(1400,1400),ground);g0.scale.set(5.5,5.5,1);g0.position.y=-2;g0.rotation.x=-PI/2;add(g0,false);
 sector(0,40,168*D2R,382*D2R,0,.02,pave).receiveShadow=true;          // paved apron behind the building half
 sector(23.5,27.5,355*D2R,410*D2R,0,.025,pave);                       // paving round the free pillars and frame
 const lawnTex=tex(1024,1024,(g,w,h)=>{g.fillStyle='#66783c';g.fillRect(0,0,w,h);blot(g,w,h,120,40,200,['96,112,52','130,128,66','78,98,44','150,140,84','104,120,60'],.35);blot(g,w,h,400,10,40,['70,90,40','140,130,80'],.25);grain(g,w,h,40000,.1,2)},.02,.02);
@@ -139,7 +134,6 @@ sector(26.9,32,22*D2R,168*D2R,0,.03,lawn);   // open lawns on the south side
 const asphalt=M({map:asphaltTex,roughness:.9});
 const innerPave=new T.Mesh(new T.CircleGeometry(24,96),M({map:flagTex,bumpMap:flagBump,bumpScale:.015,roughness:.5}));innerPave.rotation.x=-PI/2;innerPave.position.y=.04;add(innerPave,false);
 const plaza=new T.Mesh(new T.PlaneGeometry(22,22),M({map:sunTex,roughness:.45,transparent:true,alphaTest:.5}));plaza.rotation.x=-PI/2;plaza.position.y=.07;plaza.rotation.z=PI/16;add(plaza,false);
-// distant lake and the hazy Aravalli ridges on the horizon (as in the aerial photo)
 
 /* ---------- planters, hedges, pool ---------- */
 const SOUTH=90*D2R, half=14*D2R;
@@ -1870,7 +1864,9 @@ function render(t){
  fringe.visible=forks.visible=close;
  updateEntrance(camera,walking,renderer);
  const range=walking?0:camera.position.distanceTo(controls.target);
- valley.update(range);ridges.visible=range<1200;
+ valley.update(range);
+ // The horizon is a walking backdrop only. Orbit views end at the map edge.
+ ridges.visible=walking;
  ridges.position.copy(camera.position);
  draw(t);
  projectLabels()

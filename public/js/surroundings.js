@@ -129,7 +129,9 @@ window.LNRegion=(()=>{
   return -.095+undulation*(27*mound(501,-195,99,111)+12*mound(562,-81,59,78)
    +17*mound(142,1053,110,182)+7*mound(905,211,102,112)+4*mound(827,269,55,53))
  }
- function generate(highway,outside){
+ // Crown radii are in metres. Coordinates on the landscape use four plan units.
+ const crownScale=1.19;
+ function generate(highway,outside,metresPerUnit=2.1296){
   const main=arterial(highway),site=outside.map(toArea),houses=[],trees=[],parcels=[];
   let seed=8113;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -224,7 +226,13 @@ window.LNRegion=(()=>{
    }
    return true
   });
-  return {main,site,houses:onLand,parcels,trees}
+  // Shorelines and roads continue beyond the canvas. Clip their 3D trees
+  // after generation so the random sequence inside the square stays stable.
+  const [left,top,len]=bounds;
+  const treeLayer=trees.filter(([x,y,r])=>
+   Math.min(x-left,y-top,left+len-x,top+len-y)*metresPerUnit>=r*crownScale
+  );
+  return {main,site,houses:onLand,parcels,trees:treeLayer}
  }
  function paint(g,size,data,diagram=false){
   const [x0,y0,len]=bounds;
@@ -287,10 +295,10 @@ window.LNRegion=(()=>{
   g.restore()
  }
  function build({T,tex,M,add,inst,plan,S,ROT,lin,highway,outside,detailTex}){
-  const data=generate(highway,outside),[x0,y0,len]=bounds;
+  const unit=S*4,data=generate(highway,outside,unit),[x0,y0,len]=bounds;
   const base=tex(2048,2048,(g,w)=>paint(g,w,data));
   base.wrapS=base.wrapT=T.ClampToEdgeWrapping;
-  const unit=S*4,geo=new T.PlaneGeometry(len*unit,len*unit,144,144);
+  const geo=new T.PlaneGeometry(len*unit,len*unit,144,144);
   const p=geo.attributes.position;
   for(let i=0;i<p.count;i++)p.setZ(i,relief(x0+len/2+p.getX(i)/unit,y0+len/2-p.getY(i)/unit));
   geo.computeVertexNormals();
@@ -397,7 +405,7 @@ window.LNRegion=(()=>{
   }
   const buildings=blocks(parts),trim=blocks(detail);
   const crowns=inst(new T.IcosahedronGeometry(1,0),white,data.trees,(o,[u,v,r])=>{
-   o.position.copy(plan(...toPlan([u,v]),relief(u,v)+r*1.09));o.scale.set(r*1.14,r,r*1.19);o.rotation.y=u
+   o.position.copy(plan(...toPlan([u,v]),relief(u,v)+r*1.09));o.scale.set(r*1.14,r,r*crownScale);o.rotation.y=u
   },e=>lin(e[3]));
   crowns.castShadow=false;buildings.name='Valley buildings and bridges';crowns.name='Farm tree belts';
   return {data,land,buildings,crowns,trim,update(distance){trim.visible=distance<690}}

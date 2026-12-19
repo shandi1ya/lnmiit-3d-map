@@ -147,6 +147,30 @@ const noText=new Proxy(document.createElement('canvas').getContext('2d'),{
  get(g,key){if(key==='fillText'||key==='strokeText')return ()=>assert.fail('Off-campus map label');return g[key]}
 });
 LNRegion.paint(noText,1800,valley.data,true);
+// At every orbit angle, the landscape must be the outermost surface.
+// Test in land coordinates because the scene is rotated relative to the map.
+go('region',true);render(0);
+const halfSide=extent*S*2,worldToLand=valley.land.matrixWorld.clone().invert();
+assert(Math.abs(valley.land.geometry.parameters.width-2*halfSide)<.001);
+const relative=new T.Matrix4(),instance=new T.Matrix4(),vertex=new T.Vector3();
+scene.traverseVisible(mesh=>{
+ if(!mesh.isMesh||mesh===sky||mesh===clouds)return;
+ const g=mesh.geometry;
+ if(!g.boundingBox)g.computeBoundingBox();
+ for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+  relative.multiplyMatrices(worldToLand,mesh.matrixWorld);
+  if(mesh.isInstancedMesh){mesh.getMatrixAt(i,instance);relative.multiply(instance)}
+  const {min,max}=g.boundingBox.clone().applyMatrix4(relative);
+  if(Math.max(max.x,max.y,-min.x,-min.y)<=halfSide+.001)continue;
+  // Rotated bounding boxes can overestimate the footprint near a corner.
+  for(let j=0;j<g.attributes.position.count;j++){
+   vertex.fromBufferAttribute(g.attributes.position,j).applyMatrix4(relative);
+   assert(Math.max(Math.abs(vertex.x),Math.abs(vertex.y))<=halfSide+.001,mesh.name||g.type)
+  }
+ }
+});
+go('campus',true);render(0);assert(!ridges.visible);
+console.log('Aerial scene contained within the detailed terrain square');
 for(const k of ['region','area-1','area-2','area-4','area-5']){
  go(k,true);render(0);
  assert(camera.position.distanceTo(controls.target)<camera.far);

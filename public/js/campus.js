@@ -1,8 +1,9 @@
 const stopsByHash={'#gh':7,'#gh-extension':6,'#gate-walk':20,'#hanuman-temple':24,'#guest-house-temple':35};
 (async()=>{
+const loader=window.campusLoader;
+if(!window.THREE||!THREE.Sky||!THREE.FXAAShader)throw new Error('Could not load the 3D library.');
 await document.getElementById('hero').decode();
-const status=document.getElementById('status');
-if(!window.THREE||!THREE.Sky||!THREE.FXAAShader){status.textContent='Could not load the 3D library.';throw new Error('no three');}
+await loader?.step(16);
 const T=THREE, PI=Math.PI, D2R=PI/180;
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
@@ -22,6 +23,7 @@ const controls=new T.OrbitControls(camera,canvas);
 controls.target.set(0,2,-6);controls.enableDamping=true;controls.dampingFactor=.08;
 controls.maxPolarAngle=PI/2-0.03;controls.minDistance=3;controls.maxDistance=16000;controls.screenSpacePanning=false;controls.autoRotateSpeed=0.6;
 
+await loader?.step(20);
 /* ---------- textures ---------- */
 
 function tex(w,h,draw,rx=1,ry=1,color=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(color)t.encoding=T.sRGBEncoding;return t}
@@ -51,6 +53,7 @@ const grassTex=tex(512,512,(g,w,h)=>{g.fillStyle='#5f7438';g.fillRect(0,0,w,h);b
 // Resume the original texture sequence so removing the old backdrop
 // leaves the procedural campus foliage and paving in their existing positions.
 seed=1032504952;
+await loader?.step(27);
 const detailTex=tex(512,512,(g,w,h)=>{g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,w,h);for(let i=0;i<32000;i++){const v=80+rnd()*100|0;g.strokeStyle=`rgba(${v},${v},${v*.92|0},.5)`;g.lineWidth=1;const x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*4,y-2-rnd()*5);g.stroke()}},1,1,false);
 const asphaltTex=tex(512,512,(g,w,h)=>{g.fillStyle='#4b4845';g.fillRect(0,0,w,h);blot(g,w,h,40,20,90,['30,28,26','110,104,96'],.18);grain(g,w,h,40000,.22,2);g.strokeStyle='rgba(28,26,24,.35)';g.lineWidth=1.5;for(let i=0;i<10;i++){let x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){x+=(rnd()-.5)*60;y+=(rnd()-.5)*60;g.lineTo(x,y)}g.stroke()}},40,40);
 const flagTex=tex(1024,1024,(g,w,h)=>{g.fillStyle='#34424f';g.fillRect(0,0,w,h);const rh=64;for(let y=0;y<h;y+=rh){let x=-rnd()*80;while(x<w){const tw=56+Math.floor(rnd()*4)*28,v=rnd(),hue=205+rnd()*14,sat=10+rnd()*12,lig=31+v*14+(rnd()<.08?10:0);g.fillStyle=`hsl(${hue},${sat}%,${lig}%)`;g.fillRect(x+1.5,y+1.5,tw-3,rh-3);for(let i=0;i<50;i++){g.fillStyle=`rgba(${rnd()<.5?20:200},${rnd()<.5?30:210},${rnd()<.5?40:220},.08)`;g.fillRect(x+rnd()*tw,y+rnd()*rh,tw*.3*rnd(),2)}x+=tw}}},6,6);
@@ -84,6 +87,7 @@ function facadeTex(rx,ry,bump){return tex(512,512,(g,w,h)=>{
     g.fillStyle='#d8c5a2';g.fillRect(wx-16,wy-24,ww+32,12);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(wx-16,wy-12,ww+32,12);g.fillStyle='#c9b391';g.fillRect(wx-10,wy+wh+6,ww+20,8);g.fillStyle='#d6c29f';g.fillRect(0,h-14,w,10)}
 },rx,ry,!bump)}
 
+await loader?.step(34);
 /* ---------- materials ---------- */
 const M=(o)=>{const m=new T.MeshStandardMaterial(Object.assign({roughness:.85},o));if(!o.map)m.color.convertSRGBToLinear();return m};
 // darken stone near the ground (splash grime), shared shader source so one program serves every stone material
@@ -250,6 +254,7 @@ function setLamps(level,per){lampLevel=level;let s=0;lampPts.forEach((p,i)=>{con
 /* ---------- trees, shrubs ---------- */
 for(const a of [118,142,38,62,328])tree(...polar(21.2,a*D2R).toArray().filter((_,i)=>i!==1),1.0);
 
+await loader?.step(40);
 /* Site study, LNMIIT Jaipur. The two map axes below run east and south.
    Units are proportional to the aerial view, heights are estimated metres.
    Survey origin is the inlaid sun. The Circle keeps its original local axes. */
@@ -603,6 +608,7 @@ function campusPath(start,end,byRoad=true){
  }
  return null
 }
+await loader?.step(45);
 const woods=[],blocked=[],batches=new Map(),cones=[];
 
 function local(x,y,a,u,v){return [x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]}
@@ -818,6 +824,7 @@ for(let i=woods.length-1;i>=0;i--){
  const [x,z]=entryLocal(...woods[i]);
  if(x<12&&x>-68&&z>-42&&z<55)woods.splice(i,1)
 }
+await loader?.step(51);
 const updateEntrance=window.buildEntrance({
  T,scene,at:entryAt,plan,S,ROT,angle:entryAngle,obstacle,tex,lin,woods,groveColors,blobGeos
 });
@@ -885,6 +892,7 @@ leafM.map=tex(256,128,(g,w,h)=>{
 });
 const crownBatch=inst(geoLeaf,leafM,crowns,(d,[x,y,z,r])=>{d.position.set(x,y,z);d.scale.set(r,r*.86,r*1.02);d.rotation.y=x},p=>p[4]);
 inst(new T.CylinderGeometry(.12,.25,1,6),trunkM,stems,(o,[x,z,h,r])=>{o.position.set(x,h/2,z);o.scale.set(r,h,r)}).castShadow=false;
+await loader?.step(59);
 const fieldTex=tex(4096,4096,(g,w,h)=>{
  g.fillStyle='#998860';g.fillRect(0,0,w,h);blot(g,w,h,1400,15,210,['166,135,95','122,110,72','182,164,119','133,133,80'],.52);
  g.save();g.scale(w/mapL,h/mapL);g.translate(-mapO[0],-mapO[1]);
@@ -963,6 +971,7 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  }
  g.fillStyle='#fff';g.fill();g.restore()
 });
+await loader?.step(68);
 const patch=new T.Mesh(new T.PlaneGeometry(mapL*S,mapL*S),M({map:fieldTex,roughness:1,alphaTest:.48}));
 patch.rotation.order='YXZ';patch.rotation.y=ROT;patch.rotation.x=-PI/2;patch.position.copy(plan(mapO[0]+mapL/2,mapO[1]+mapL/2,-.018));add(patch,false);
 for(const [mat,items] of batches){
@@ -1181,7 +1190,9 @@ function animatePlayer(x,y,a,phase,amt,follow,run){
  }
 }
 
+await loader?.step(76);
 const valley=LNRegion.build({T,tex,M,add,inst,plan,S,ROT,lin,highway,outside,detailTex});
+await loader?.step(85);
 /* ---------- surrounding campus blocks and distant hills ---------- */
 // Layered dry ridgelines around the valley. Heights are illustrative.
 // Anchor this backdrop to the eye to keep the walking fog from hiding it.
@@ -2029,8 +2040,14 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
   }
   fresh()
  }
+ await loader?.step(92);
  applyCampusLink(true);
- requestAnimationFrame(frame);status.remove();document.getElementById('startHere').disabled=false;document.getElementById('returnCampus').disabled=false;
+ requestAnimationFrame(frame);
+ document.getElementById('campusApp').inert=false;
+ document.getElementById('startHere').disabled=false;
+ document.getElementById('returnCampus').disabled=false;
+ if(loader)loader.finish();
+ else document.getElementById('status')?.remove();
  addEventListener('hashchange',()=>applyCampusLink())
 }
 })().catch(error=>{

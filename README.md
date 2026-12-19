@@ -27,6 +27,10 @@ Choose [Daylight](https://lnmiit-3d-map.vercel.app/?light=noon), [Golden hour](h
 - The north-up plan supports pan, zoom and landmark selection even without WebGL. Select **1 km** to include the surroundings and **Fit** to return to campus.
 - The road through the gate and the main approach are walkable. The other off-campus lanes, farms and reservoir banks can be explored from above.
 
+## Loading screen
+
+The opening artwork is an illustration of the campus at sunset. The browser chooses a landscape or portrait WebP. The gold bar estimates progress from completed setup stages, including module loading, texture generation, geometry and the first render. The map accepts input as the artwork fades. Reduced motion skips the animation, and the plan remains accessible without WebGL.
+
 ## Project layout
 
 - `public/index.html` contains the interface and the vector plan. `public/campus.css` styles the desktop and touch controls.

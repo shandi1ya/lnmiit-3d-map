@@ -50,7 +50,6 @@ select{width:100%;background:#fffbf4;font-size:14px;height:38px}
 
 
 
-#status{position:fixed;inset:0;display:grid;place-items:center;z-index:6;background:#ead8bf;color:#723b2b}
 
 #map-labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 
@@ -371,10 +370,6 @@ body.walking #view:active{cursor:grabbing}
 #walkStart{padding:14px 20px;min-height:50px;gap:10px;background:#87382e;border-radius:12px;box-shadow:0 4px 16px #27140933}
 #walkStart:hover{background:#75281f}
 .landmark{background:#152b3ee6;color:white;border:1px solid #fff7;font-weight:500;border-radius:6px;padding:5px 10px}
-#status{background:#f8f7f3;color:#20384d;text-align:center;align-content:center;gap:14px}
-#status img{width:54px}
-#status strong{font:700 24px "Red Hat Display",sans-serif}
-#status span{color:#5c6977;font-size:14px}
 #northSheet aside{background:#fffefa;color:#1c2b3b}
 #northSheet #startHere{background:var(--accent)}
 #northSheet #returnCampus{color:white;background:#20384d}
@@ -394,3 +389,49 @@ body.walking #view:active{cursor:grabbing}
 #northSheet .magnify #widePlan{width:59px;font-size:14px;border-right:1px solid #e4d9c9;border-radius:12px 0 0 12px}
 #northSheet .magnify #widePlan[aria-pressed=true]{background:#235047;color:white}
 .landmark.regional{background:#21463f;color:#fffefa;border-color:#ffffff8c}
+
+/* Golden-hour loading screen. The illustration has no embedded type. */
+#status{
+ position:fixed;inset:0;isolation:isolate;overflow:hidden;z-index:10;
+ background:linear-gradient(165deg,#f6b56e,#9b522e 38%,#302717 74%,#18150e);
+ color:#fffdf6;user-select:none;touch-action:none;
+ transition:opacity .58s cubic-bezier(.4,0,.18,1) .12s
+}
+#status.revealed{opacity:0;pointer-events:none}
+#status::before,#status::after{content:"";position:absolute;inset:0;z-index:-1}
+#status::before{
+ background:url(assets/golden-hour.webp) 54% 49% / cover no-repeat;
+ transform-origin:64% 62%;animation:campusArrival 9s cubic-bezier(.16,.49,.25,1) both
+}
+@keyframes campusArrival{from{transform:scale(1)}to{transform:scale(1.055)}}
+#status::after{
+ background:linear-gradient(0deg,rgba(18,15,8,.94),rgba(21,16,7,.57) 19%,transparent 49%),
+ radial-gradient(ellipse at 0% 100%,rgba(24,16,7,.62),transparent 55%)
+}
+#status .revealContent{
+ position:absolute;left:max(5.3vw,env(safe-area-inset-left));right:max(5.3vw,env(safe-area-inset-right));
+ bottom:calc(clamp(25px,5.7vh,84px) + env(safe-area-inset-bottom));
+ text-shadow:0 2px 10px #180b0466
+}
+#status .wordmark{font:700 clamp(46px,min(6.4vw,10vh),128px)/1 "Red Hat Display",sans-serif;
+ letter-spacing:.045em;-webkit-text-stroke:.031em currentColor;margin-left:-.045em}
+#status .city{font:700 clamp(12px,min(1.94vw,3vh),32px)/1 "Red Hat Display",sans-serif;
+ margin-top:clamp(7px,1.35vh,17px);letter-spacing:.89em}
+#status .meterRow{display:flex;align-items:center;gap:clamp(12px,1.65vw,32px);margin-top:clamp(14px,4.5vh,58px)}
+#loadMeter{flex:1;height:clamp(2px,.3vh,4px);background:#fff9e8bd;border-radius:4px}
+#loadFill{height:100%;background:#fff4b7;border-radius:inherit;transform:scaleX(0);transform-origin:left;
+ box-shadow:0 0 0 1px #ffbd32,0 0 7px 1px #ffae00cc,0 0 18px #ed820085;
+ transition:transform .22s cubic-bezier(.2,.65,.3,1)}
+#loadPercent{font:700 clamp(16px,min(2.35vw,3.65vh),36px)/1 "Red Hat Display",sans-serif;
+ font-variant-numeric:tabular-nums;text-align:right;min-width:2.55em}
+@media(orientation:portrait){
+ #status::before{background-image:url(assets/golden-hour-portrait.webp);background-position:50% 40%;transform-origin:50% 58%}
+ #status .revealContent{left:7vw;right:7vw}
+ #status .wordmark{font-size:clamp(44px,12vw,86px)}
+ #status .city{font-size:clamp(12px,3.55vw,24px)}
+ #status .meterRow{margin-top:3.6vh}
+}
+@media(max-height:450px){
+ #status .wordmark{font-size:36px}
+ #status .revealContent{bottom:calc(5vh + env(safe-area-inset-bottom))}
+}

@@ -1,3 +1,12 @@
+assert(loadHistory.length>5 && loadHistory.every((v,i)=>v>(loadHistory[i-1]||0)));
+assert.strictEqual(loadHistory.at(-1),100);
+assert.strictEqual($('loadPercent').textContent,'100%');
+assert.strictEqual($('loadFill').style.transform,'scaleX(1)');
+assert.strictEqual($('campusApp').inert,false);
+assert.strictEqual($('status')['aria-hidden'],'true');
+$('status').handlers.transitionend[0]({target:$('status'),propertyName:'opacity'});
+assert($('status').removed);
+console.log('Loading milestones and interactive handoff passed');
 assert.strictEqual(campusLabels[6].name,'GH Extension');
 assert.strictEqual(campusLabels[7].name,'Girls’ Hostel (GH)');
 assert(spots[6][0]>1100 && spots[7][0]<650);

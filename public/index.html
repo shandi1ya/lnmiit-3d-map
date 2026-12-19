@@ -10,21 +10,32 @@
 <meta property="og:description" content="Take a virtual walk from The Circle to the lecture halls, residences and sports grounds.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/campus.svg" type="image/svg+xml">
+<link rel="preload" href="assets/golden-hour.webp" as="image" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" href="assets/golden-hour-portrait.webp" as="image" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="campus.css">
-<script defer src="js/surroundings.js"></script>
-<script defer src="js/plan.js"></script>
-<script defer src="vendor/three.min.js"></script>
-<script defer src="vendor/OrbitControls.js"></script>
-<script defer src="vendor/Sky.js"></script>
-<script defer src="vendor/FXAAShader.js"></script>
-<script defer src="js/entrance.js"></script>
-<script defer src="js/districts.js"></script>
-<script defer src="js/campus.js"></script>
+<script defer src="js/loading.js"></script>
+<script defer data-campus src="js/surroundings.js"></script>
+<script defer data-campus src="js/plan.js"></script>
+<script defer data-campus src="vendor/three.min.js"></script>
+<script defer data-campus src="vendor/OrbitControls.js"></script>
+<script defer data-campus src="vendor/Sky.js"></script>
+<script defer data-campus src="vendor/FXAAShader.js"></script>
+<script defer data-campus src="js/entrance.js"></script>
+<script defer data-campus src="js/districts.js"></script>
+<script defer src="js/campus.js" onerror="document.getElementById('status').remove();location.hash='plan'"></script>
 </head>
 <body>
-
-
-
+<div id="status">
+ <div class="revealContent">
+  <div class="wordmark">LNMIIT</div>
+  <div class="city">JAIPUR</div>
+  <div class="meterRow">
+   <div id="loadMeter" role="progressbar" aria-label="Loading the LNMIIT campus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadFill"></div></div>
+   <span id="loadPercent" aria-hidden="true">0%</span>
+  </div>
+ </div>
+</div>
 <div id="northSheet" hidden>
 <aside><div><div class="mapOver">LNMIIT · Jaipur</div><h2>Campus plan</h2></div>
 <div class="mapSelect"><div style="flex:1"><label for="planIndex">Choose a landmark</label><select id="planIndex"><option value="0">1. The Circle</option><option value="1">2. Central Library</option><option value="2">3. Academic Block</option><option value="3">4. Lecture Halls</option><option value="4">5. LT 9 &amp; LT 10</option><option value="5">6. Research &amp; Entrepreneurship Park</option><option value="6">7. GH Extension</option><option value="7">8. Girls’ Hostel (GH)</option><option value="8">9. Open-air Theatre</option><option value="9">10. Dining Hall · Mess A &amp; B</option><option value="10">11. BH 1</option><option value="11">12. BH 2</option><option value="12">13. BH 3</option><option value="13">14. BH 4</option><option value="14">15. Basketball Courts</option><option value="15">16. Student Activity Centre</option><option value="16">17. Medical Centre</option><option value="17">18. Faculty Housing</option><option value="18">19. LICAI</option><option value="19">20. Cricket Ground</option><option value="20">21. Main Entrance</option><option value="21">22. Guest House</option><option value="22">23. Faculty Family Park</option><option value="23">24. Food Court</option><option value="24">25. Hanuman Ji Temple</option><option value="25">26. Tennis &amp; Volleyball</option><option value="26">27. Football Ground</option><option value="27">28. Service Apartments</option><option value="28">29. Fire Station</option><option value="29">30. LICAI Forecourt</option><option value="30">31. Faculty Offices</option><option value="31">32. Jogging Track</option><option value="32">33. Faculty Quarters C &amp; D</option><option value="33">34. BH 3 Parking</option><option value="34">35. Water Treatment Plant</option><option value="35">36. Guest House Temple (approx.)</option></select></div>
@@ -88,6 +99,7 @@
 </div>
 
 
+<div id="campusApp" inert>
 <button id="walkStart"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/>
 <path d="m6 13 2-4 5-1 3 4 4 1M13 8l-2 7 5 3 1 4m-6-7-2 4-4 3"/></svg>Walk campus</button>
 <img id="hero" src="assets/guide.webp" alt="" hidden>
@@ -120,7 +132,6 @@
 </dialog>
 
 <canvas id="view" aria-label="Interactive LNMIIT campus"></canvas><div id="map-labels"></div>
-<div id="status" role="status"><img src="assets/campus.svg" alt=""><strong>LNMIIT Jaipur</strong><span>Preparing the 3D campus…</span></div>
 <section class="panel" id="panel">
 <header><img src="assets/campus.svg" alt=""><div><h1>LNMIIT Jaipur</h1><small>3D Campus Map</small></div><button id="min" aria-label="Collapse map controls" aria-expanded="true">−</button></header>
 <div id="bodyControls">
@@ -137,5 +148,6 @@
 <path d="M2 8h11m-5-5 5 5-5 5"/></svg></button>
 <details><summary>Controls &amp; references</summary><p>Select Walk campus to explore on foot from the selected landmark. Press H for walking controls. In aerial view, drag to orbit, right-drag to pan, scroll or pinch to zoom. Click a label to fly there. The 1 km view shows the surrounding area. Walking from the 1 km view starts on the approach road. Off-campus buildings and terrain are illustrative.</p><p>This student-built visualization uses <a href="https://www.google.com/maps/@26.9329188,75.923177,996m/data=!3m1!1e3" target="_blank" rel="noopener">Google Maps satellite</a>, the <a href="https://lnmiit.ac.in/campus-map/" target="_blank" rel="noopener">campus map</a>, the <a href="https://lnmiit.ac.in/uploaded_files/Institute-Brochure-2025-Medium.pdf#page=116" target="_blank" rel="noopener">institute plan</a> and aerial photos from <a href="https://lnmiit.acm.org/" target="_blank" rel="noopener">ACM LNMIIT</a> and the <a href="https://cwph-lnmiit.vercel.app/about" target="_blank" rel="noopener">Wellness Centre</a>. The main entrance is based on <a href="https://www.google.com/maps/@26.9379882,75.9224973,3a,75y,121.52h,88.25t/data=!3m4!1e1!3m2!1s32mVJ0fyutatfPZBkBUyyw!2e0" target="_blank" rel="noopener">April 2026 Street View</a>. The hostel names reflect student feedback. Elevations, newer construction, walls and paths obscured by trees are approximate.</p></details>
 </div></section>
+</div>
 </body>
 </html>

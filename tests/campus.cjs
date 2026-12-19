@@ -10,7 +10,7 @@ class Element{
  querySelector(s){if(s.startsWith('[data-loc'))return this.children.find(v=>+v.dataset.loc===+s.match(/[0-9]+/)[0]);return ctx}
  replaceChildren(){this.children=[]}
  get childElementCount(){return this.children.length}
- blur(){}focus(){}insertAdjacentHTML(){}remove(){}
+ blur(){}focus(){}insertAdjacentHTML(){}remove(){this.removed=true}
  close(){this.open=false;this.onclose?.()}
  showModal(){this.open=true}
  decode(){return Promise.resolve()}
@@ -19,7 +19,12 @@ const els={},el=id=>els[id]??=new Element(),events={};
 global.addEventListener=(k,f)=>(events[k]??=[]).push(f);
 global.document={createElementNS(){return new Element()},createElement(){return new Element()},getElementById:el,querySelectorAll(){return []},body:new Element(),addEventListener(){},hidden:false};
 el('stick').firstElementChild=el('stick').lastElementChild=new Element();
-global.location={search:'',hash:''};global.innerWidth=1300;global.innerHeight=800;global.devicePixelRatio=1;global.window=global;global.THREE=T;global.requestAnimationFrame=()=>{};global.matchMedia=()=>({matches:false});
+global.location={search:'',hash:''};global.innerWidth=1300;global.innerHeight=800;global.devicePixelRatio=1;global.window=global;global.THREE=T;// Run loading paints, then drive the continuous animation manually in checks.js.
+global.requestAnimationFrame=callback=>{if(callback.name!=='frame')setImmediate(callback)};global.matchMedia=()=>({matches:false});
+const loadHistory=[];
+el('loadMeter').setAttribute=(name,value)=>{if(name==='aria-valuenow')loadHistory.push(value)};
+el('campusApp').inert=true;
+eval(read('js/loading.js'));
 for(const f of ['OrbitControls','Sky','FXAAShader'])eval(read('vendor/'+f+'.js'));
 eval(read('js/surroundings.js'));
 eval(read('js/entrance.js'));

@@ -2,10 +2,13 @@ assert.strictEqual(campusLabels[6].name,'GH Extension');
 assert.strictEqual(campusLabels[7].name,'Girls’ Hostel (GH)');
 assert(spots[6][0]>1100 && spots[7][0]<650);
 assert(clearLine([654,845],[570,844]) && clearLine([654,845],[751,844]));
-assert(!clearAt(645,942) && !clearAt(581,1039));
+assert.strictEqual(campusLabels[24].name,'Hanuman Ji Temple');
+assert.strictEqual(campusLabels[35].name,'Guest House Temple (approx.)');
+assert(clearLine([646,921],[646,930]) && clearLine([451,623],[446,623]));
+assert(!clearAt(440,623) && !clearAt(645,942) && !clearAt(581,1039));
 assert(clearLine([581,1015],[603,1015]));
 scene.traverse(o=>{if(o.isInstancedMesh)assert(o.instanceMatrix.array.every(Number.isFinite))});
-assert.strictEqual(campusLabels.length,35);
+assert.strictEqual(campusLabels.length,36);
 assert.strictEqual(stops.length,campusLabels.length);
 for(let mode of ['noon','grey','gold','noon'])setLight(mode);
 for(let k of ['map','campus','drone','aerial','eye']){go(k,true);render(1);assert(Number.isFinite(camera.position.x))}
@@ -29,7 +32,7 @@ jumpTo(0);tick(4);evt('pointerdown',{clientX:650,clientY:528});evt('pointerup',{
 jumpTo(0);pad.onpointerdown({pointerId:6,clientX:190,clientY:12});tick(60);pad.onpointerup({pointerId:6});assert(!thumb&&dist2d(pos(),origin)>2);console.log('stick',pos());openSheet(0);$('findPlace').value='sac';filterPlaces();assert(sel===15);$('walkTo').onclick();tick(70);$('pauseTrip').onclick();assert(trip.paused);let frozen=pos();tick(25);assert(dist2d(frozen,pos())===0);$('pauseTrip').onclick();tick(60);assert(dist2d(frozen,pos())>2);endTrip();console.log('search, pause, resume passed');
 for(let a of [.44,1.55,2.1]){camera.aspect=a;walkResize();for(let i=0;i<stops.length;i++){jumpTo(i);tick(3);assert(clearAt(wx,wy));let center=plan(...stops[i].slice(2),2).project(camera);assert(Math.abs(center.x)<1&&Math.abs(center.y)<1&&center.z<1);cameraMode();tick();let toe=player.localToWorld(new T.Vector3()).project(camera);if(player.visible&&toe.y< -1)console.log('foot clipped',i,a,toe.y);cameraMode();tick()}}
 leaveWalk();tick(2);for(let {o,count} of localBatches)assert(o.count===count);
-console.log('35 viewpoints checked at three aspect ratios');
+console.log('36 viewpoints checked at three aspect ratios');
 clearTimeout(noticeTimer);
 function key(code,down=true){
  for(let fn of events[down?'keydown':'keyup'])fn({code,target:{closest:()=>false},preventDefault(){}})
@@ -109,10 +112,14 @@ for(const [,id,x,y,title] of pins2d){
  assert(dist2d([+x,+y],spots[id])<.1);
  assert(html.includes('<option value="'+id+'">'+(+id+1)+'. '+title+'</option>'));
 }
-for(const [hash,i] of [['#gh',7],['#gh-extension',6],['#gate-walk',20]]){
+for(const [hash,i] of [['#gh',7],['#gh-extension',6],['#gate-walk',20],['#hanuman-temple',24],['#guest-house-temple',35]]){
  location.hash=hash;
  for(const fn of events.hashchange)fn();
  assert(walking&&dist2d(pos(),stops[i])<.01,hash);
 }
-console.log('Plan names, positions and direct links checked');
+for(const word of ['temple','mandir']){
+ $('findPlace').value=word;filterPlaces();
+ assert.deepStrictEqual($('placeList').children.map(b=>+b.dataset.loc).sort(),[24,35]);
+}
+console.log('Plan names, positions, temple searches and direct links checked');
 clearTimeout(noticeTimer);

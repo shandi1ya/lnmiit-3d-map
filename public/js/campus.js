@@ -1,3 +1,4 @@
+const stopsByHash={'#gh':7,'#gh-extension':6,'#gate-walk':20,'#hanuman-temple':24,'#guest-house-temple':35};
 (async()=>{
 await document.getElementById('hero').decode();
 const status=document.getElementById('status');
@@ -289,7 +290,7 @@ mark('Main Entrance',592,35,8.7,104,136,2);
 mark('Guest House',385,681,10,78,29);
 mark('Faculty Family Park',368,783,4,82,60);
 mark('Food Court',692,662,6,69,128);
-mark('Hanuman Ji Temple',646,942,5,38,17);
+mark('Hanuman Ji Temple',646,942,6.7,30,-90);
 mark('Tennis & Volleyball',542,1084,4,84,35);
 mark('Football Ground',192,1604,3,195,-70);
 mark('Service Apartments',506,1219,13,86,-48);
@@ -300,6 +301,7 @@ mark('Jogging Track',339,534,4,98,33);
 mark('Faculty Quarters C & D',390,1047,13,104,37);
 mark('BH 3 Parking',896,687,4,62,129);
 mark('Water Treatment Plant',870,784,6,62,165);
+mark('Guest House Temple (approx.)',440,623,4,27,-5);
 // Gate origin in the north-up site grid. Use the same frame for the
 // forecourt mesh, surface markings, walkable extent and visitor viewpoint.
 const entryAngle=.417;
@@ -411,6 +413,7 @@ const walks=[
  [[-66,1415],[-82,1480],[-54,1566],[-10,1625],[83,1662],[154,1742]],
  [[230,1522],[273,1544],[322,1512]],[[310,1306],[342,1332],[355,1379],[336,1466]],
  [[139,950],[169,957],[215,952],[260,948]],[[112,1008],[170,1010],[170,1103],[170,1215],[81,1215],[1,1197]],
+ [[653.7,921],[646,921],[646,930]],[[451,623],[446,623]],
  [[309,1121],[270,1140]],[[295,1080],[271,1109],[271,1213],[321,1224]]
 ];
 const stops=[
@@ -418,10 +421,10 @@ const stops=[
 [1113,445,1107,400],[1154,409,1178,401],[665,560,633,560],[757,666,806,666],[653,666,606,673],
 [649,844,614,844],[660,844,705,844],[904,688,945,669],[610,1319,650,1346],[542,966,538,1020],
 [599,1032,631,1016],[654,956,688,976],[454,819,414,853],[309,1121,259,1140],[122,1439,50,1535],[...entryAt(-33,-1.95),...entryAt(0,-1.95)],
-[451,679,420,682],[407,791,363,782],[672,666,693,643],[654,930,646,942],
+[451,679,420,682],[407,791,363,782],[672,666,693,643],[646,921,646,942],
 [603,1060,543,1086],[256,1487,192,1604],[550,1203,506,1221],[445,1406,476,1467],
 [208,888,262,894],[998,420,1007,380],[311,591,338,533],[460,1043,390,1043],
-[844,688,900,688],[844,748,872,785]
+[844,688,900,688],[844,748,872,785],[454,627,440,623]
 ];
 const shortNames=campusLabels.map((l,i)=>({5:'Research Park',7:'Girls’ Hostel',9:'Mess A & B',15:'SAC',25:'Tennis / Volleyball',32:'Staff Quarters'})[i]||l.name);
 const invPlan=(x,z)=>[715+(C*x-Q*z)/S,328+(Q*x+C*z)/S];
@@ -1560,7 +1563,7 @@ function selectDest(i){
 function filterPlaces(){
  let f=$('findPlace').value.toLowerCase().replace(/\s/g,'');
  let list=$('placeList');list.replaceChildren();
- for(let i of stops.map((_,i)=>i).filter(i=>(campusLabels[i].name+' '+(['circle','library','academic','lh','lt','rep','gh extension girls hostel extension','gh girls hostel','oat','mess a mess b','','','','mess c','court','sac sports gym','health','faculty','ic international centre ai','field cricket','gate','guesthouse','playground children','cafeteria shops plaza','mandir hanumanji','courts','field soccer','housing','fire','ai centre','peb','running cycling','housing','parking','water'][i])).toLowerCase().replace(/\s/g,'').includes(f)).sort((a,b)=>dist2d(pos(),stops[a])-dist2d(pos(),stops[b]))){
+ for(let i of stops.map((_,i)=>i).filter(i=>(campusLabels[i].name+' '+(['circle','library','academic','lh','lt','rep','gh extension girls hostel extension','gh girls hostel','oat','mess a mess b','','','','mess c','court','sac sports gym','health','faculty','ic international centre ai','field cricket','gate','guesthouse','playground children','cafeteria shops plaza','mandir hanumanji bh1 temple bh2 temple','courts','field soccer','housing','fire','ai centre','peb','running cycling','housing','parking','water','guest house mandir mandir near guest house temple near guest house'][i])).toLowerCase().replace(/\s/g,'').includes(f)).sort((a,b)=>dist2d(pos(),stops[a])-dist2d(pos(),stops[b]))){
  let b=document.createElement('button');b.dataset.loc=i;b.textContent=campusLabels[i].name;
  let unit=document.createElement('span');unit.textContent=distanceText(dist2d(pos(),stops[i])*S);b.appendChild(unit);b.onclick=()=>selectDest(i);list.appendChild(b)
  }
@@ -1709,7 +1712,7 @@ function updateWalkCamera(jog){
 // Suppress pins behind unrelated buildings. The last part of a sight line may enter its own landmark.
 
 function obstructedView(here,end,i){
- let dist=dist2d(here,end),exit=[46,32,65,36,32,40,62,75,37,42,77,77,55,88,43,33,16,52,135,134,12,51,45,29,10,43,110,40,19,39,44,12,54,32,27][i];
+ let dist=dist2d(here,end),exit=[46,32,65,36,32,40,62,75,37,42,77,77,55,88,43,33,16,52,135,134,12,51,45,29,10,43,110,40,19,39,44,12,54,32,27,8][i];
  let dx=(end[0]-here[0])/dist,dy=(end[1]-here[1])/dist;
  for(let [x,y,w,h,a] of blocked){
   const rx=x-here[0],ry=y-here[1],t=dx*rx+dy*ry;
@@ -1789,7 +1792,6 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
  // The same public link works at startup and when changing hash in an open tour.
  function applyCampusLink(initial=false){
   const hash=location.hash;
-  const stopsByHash={'#gh':7,'#gh-extension':6,'#gate-walk':20};
   if(stopsByHash[hash]!==undefined){
    const index=stopsByHash[hash];
    go(String(index),true);enterWalk();notifyWalk(campusLabels[index].name)
@@ -1811,6 +1813,7 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
  el('startHere').hidden=el('returnCampus').hidden=true;
  el('fallback').hidden=false;
  el('status')?.remove();
+ if(stopsByHash[location.hash]!==undefined)el('planIndex').value=stopsByHash[location.hash];
  location.hash='plan';
  window.dispatchEvent(new Event('hashchange'));
 });

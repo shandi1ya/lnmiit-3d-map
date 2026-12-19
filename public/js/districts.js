@@ -269,27 +269,195 @@ window.buildDistricts = function ({
  }
  for(let i=0;i<3;i++)batch(stoneEdge,746+i,668,1.1,31,.33-.108*i);
  for(let y of [644,692])post(741,y,.13,5.2,0,metal);
- // Hanuman Ji Temple, beside the walk between BH1 and the Medical Centre.
- prune(645,942,7,8);
+ // Hanuman Ji Temple. The north-facing façade and measurements are estimated
+ // from the hostel-side photographs linked in the README.
  {
-  const b=box(645,942,-half);
-  b(red,0,0,7.2,6.8,3.16);
-  b(shadeM,0,3.47,3.4,.16,2.24,.6);
-  b(saffron,0,3.6,2.07,.18,1.52,.65);
-  for(let i=0;i<4;i++){
-   b(red,0,4+i*.66,7.8,.73,.62-i*.15);
-   b(white,0,4.3+i*.66,7.85,.13,.065,.55-i*.15)
+  const x=646,y=942,a=PI,b=box(x,y,a),at=(u,v)=>local(x,y,a,u,v);
+  const rose=M({color:0xcb8977}),sand=M({color:0xe1a38b}),clay=M({color:0xa35e50});
+  const teak=M({color:0x702c22}),brass=M({color:0xe1ad50,metalness:.42,roughness:.36});
+  const stud=[],caps=[];
+  function detail(geo,m,u,v,z){
+   const obj=add(new T.Mesh(geo,m));
+   obj.name='Temple';
+   obj.position.copy(plan(...at(u,v),z));obj.rotation.y=ROT-a;
+   return obj
   }
+  function turned(profile,m,u=0,v=0){
+   return detail(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),32),m,u,v,0)
+  }
+  prune(646,934,11,19);
+  // Raised terrace, stone paving joints and steps to the front gate.
+  blocked.push([x,y,2.35,2.45,0]);
+  obstacle(645.6,941.2,6,6.5,0);
+  obstacle(x,933.9,2.1,1,0);
+  b(clay,.4,.8,12.1,13.1,.38);
+  b(sand,.4,.8,12.3,13.3,.095,.38);
+  for(let i=-5;i<=5;i++){
+   b(rose,.4+i*1.1,.8,.022,13,.005,.475);
+   b(rose,.4,.8+i*1.1,12,.022,.005,.475)
+  }
+  for(let i=0;i<3;i++)b(i%2?rose:sand,0,9.2-i*.69,3.95,.72,.15*(i+1));
+  // Pierced stone jali. Each diagonal is clipped to its panel.
+  function railing(u,v,U,V,n){
+   const point=(f,h)=>[...at(u+(U-u)*f,v+(V-v)*f),h];
+   for(const h of [.55,1.22])join(...at(u,v),...at(U,V),.27,.13,h,rose);
+   for(let i=0;i<=n;i++){
+    const t=i/n,p=point(t,1.45);
+    b(rose,u+(U-u)*t,v+(V-v)*t,.41,.41,.92,.47);
+    b(sand,u+(U-u)*t,v+(V-v)*t,.54,.54,.085,1.34);
+    caps.push(p);
+    if(i===n)break;
+    for(let j=-2;j<5;j++){
+     const lo=Math.max(0,j/5),hi=Math.min(1,(j+2)/5);
+     if(hi<=lo)continue;
+     for(const dir of [-1,1]){
+      const tip=f=>point((i+f)/n,.943+dir*(f*5-j-1)*.272);
+      beam(tip(lo),tip(hi),.025,sand)
+     }
+    }
+   }
+  }
+  for(let u of [-5.4,6.2]){railing(u,7.1,u,-5.5,5);railing(u,7.1,Math.sign(u)*1.68,7.1,2)}
+  railing(-5.4,-5.5,6.2,-5.5,5);
+  inst(new T.SphereGeometry(.091,10,7),sand,caps,(o,p)=>o.position.copy(plan(...p)));
   for(let s of [-1,1]){
-   b(white,s*2.67,3.47,.39,.4,2.55,.49);
-   rails([648.5,942+s*3.3],[651.1,942+s*3.3],.96,.32)
+   for(let i=0;i<7;i++){
+    const u=s*(.09+i*.225);
+    b(teak,u,7.12,.108,.106,.81,.5);
+    stud.push([...at(u,7.19),1.17])
+   }
+   for(let h of [.56,1.1,1.28])b(teak,s*.8,7.1,1.58,.16,.058,h);
+   const p=at(s*4.76,6.52);
+   post(...p,.036,2.64,.47,metal);post(...p,.125,.135,3.045,white);
+   post(...p,.205,.049,3.18,metal)
   }
-  b(white,0,0,8.1,7.9,.21,3.11);
-  for(let i=0;i<6;i++)b(i===1?white:red,0,0,6-i*.77,6-i*.77,.29,3.31+i*.29);
-  post(645,942,.085,1.64,5,saffron);
-  b(saffron,0,.89,1.91,.11,.61,5.91);
-  obstacle(645,942,3.6,3.6);
-  blocked.push([645,942,3.6,3.6,0])
+  // Recessed door, relief panels, brass bosses and carved pilasters.
+  b(rose,0,0,4.66,4.8,2.62,.48);
+  for(let [w,h,z,m] of [[5.2,.19,.48,clay],[4.95,.086,.67,sand],[5.02,.14,2.95,sand],
+   [5.6,.1,3.09,clay],[6.35,.1,3.19,rose],[7.25,.12,3.29,sand],[7.4,.055,3.41,clay]])
+   b(m,0,0,w,w,h,z);
+  b(shadeM,0,2.43,2.78,.1,2.17,.68);
+  for(const s of [-1,1]){
+   b(teak,s*.605,2.51,1.16,.105,1.86,.71);
+   for(let i=0;i<2;i++)for(let j=0;j<5;j++){
+    const u=s*(.32+i*.55),z=.92+j*.36;
+    b(deep,u,2.58,.44,.055,.28,z-.14);
+    b(teak,u,2.62,.35,.045,.231,z-.115);
+    stud.push([...at(u,2.67),z])
+   }
+   for(const v of [-2.33,2.43]){
+    b(clay,s*1.85,v,.79,.54,2.23,.73);
+    b(sand,s*1.85,v,.52,.68,2.16,.78);
+    for(const h of [.76,.97,2.47,2.69,2.84])b(rose,s*1.85,v,.82,.86,.115,h)
+   }
+  }
+  inst(new T.SphereGeometry(.036,8,6),brass,stud,(o,p)=>o.position.copy(plan(...p)));
+  const arch=new T.Shape();
+  arch.moveTo(-.8,0);arch.lineTo(-.8,.68);arch.lineTo(.8,.68);arch.lineTo(.8,0);
+  arch.quadraticCurveTo(.58,.05,.58,.22);arch.quadraticCurveTo(.34,.21,.32,.39);
+  arch.quadraticCurveTo(.1,.38,0,.54);arch.quadraticCurveTo(-.1,.38,-.32,.39);
+  arch.quadraticCurveTo(-.34,.21,-.58,.22);arch.quadraticCurveTo(-.58,.05,-.8,0);
+  detail(new T.ExtrudeGeometry(arch,{depth:.11,bevelThickness:.017,bevelSize:.018,bevelSegments:1,curveSegments:5}),rose,0,2.68,2.38);
+  post(...at(0,3.34),.014,.44,2.86,metal);
+  turned([[0,2.59],[.175,2.59],[.172,2.63],[.119,2.67],[.09,2.81],[.043,2.86],[0,2.9]],brass,0,3.34);
+  post(...at(0,3.34),.034,.083,2.527,brass);
+  // The shikhara curves inward. Flute the surface between stone courses.
+  const radius=t=>1.32-.27*t-.69*t*t,profile=[[0,3.45],[1.51,3.45],[1.51,3.58],[1.36,3.65]];
+  for(let i=0;i<13;i++){
+   const t=i/13,h=3.65+2.28*t;
+   profile.push([radius(t),h],[radius(t)+.033,h+.028],[radius(t+1/13),h+.161])
+  }
+  profile.push([.34,5.94],[0,5.94]);
+  const spire=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),96);
+  const vertices=spire.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+   const k=1+.064*Math.cos(Math.floor(i/profile.length)*PI/3);
+   vertices.setXYZ(i,vertices.getX(i)*k,vertices.getY(i),vertices.getZ(i)*k)
+  }
+  spire.computeVertexNormals();detail(spire,rose,0,0,0);
+  turned([[0,5.9],[.44,5.9],[.49,6],[.44,6.075],[.27,6.1],[.31,6.16],[.22,6.22],[.12,6.27],[.15,6.37],[0,6.56]],sand);
+  for(const s of [-1,1])for(const j of [-1,1]){
+   turned([[0,3.45],[.35,3.45],[.32,3.83],[.24,4.08],[.11,4.28],[.16,4.31],[0,4.52]],sand,s*1.65,j*1.65)
+  }
+  // Raised lettering follows the tower profile without relying on a system font.
+  const om=new T.ShapePath();
+  om.moveTo(53,98);om.bezierCurveTo(112,47,159,113,86,134);
+  om.bezierCurveTo(180,99,131,261,42,159);
+  om.moveTo(124,142);om.bezierCurveTo(177,144,148,80,197,90);
+  om.bezierCurveTo(257,102,206,225,161,155);
+  om.moveTo(125,39);om.quadraticCurveTo(157,79,203,43);
+  om.moveTo(163,18);om.lineTo(163,29);
+  for(const path of om.subPaths){
+   let previous;
+   for(const p of path.getPoints(12)){
+    const u=(p.x-128)*.004,z=4.42+(128-p.y)*.004;
+    const r=radius((z-3.65)/2.28)*1.064+.04;
+    const point=[...at(u/S,Math.sqrt(r*r-u*u)/S),z];
+    if(previous)beam(previous,point,.034,white);
+    previous=point
+   }
+  }
+  post(x,y,.021,1.37,6.35,brass);
+  const pennant=new T.Shape();
+  pennant.moveTo(0,0);pennant.lineTo(1.13,-.21);pennant.lineTo(0,-.48);
+  detail(new T.ShapeGeometry(pennant),M({color:0xe65015,side:T.DoubleSide}),0,0,7.67);
+  // Open shade pavilion on the opposite side of the hostel path.
+  const shade=box(659.7,942,0);
+  shade(rose,0,0,5.8,5.8,.05);
+  shade(sand,0,0,6.25,6.25,.145,2.45);
+  shade(clay,0,0,6.32,6.32,.065,2.595);
+  for(const u of [-2.15,2.15])for(const v of [-2.15,2.15]){
+   shade(rose,u,v,.37,.37,2.4,.05);
+   shade(sand,u,v,.61,.61,.42,.05);
+   shade(sand,u,v,.63,.63,.19,2.26);
+   obstacle(659.7+u,942+v,.31,.31)
+  }
+  hedge(637,931,637,947,.8,true);hedge(638,950,650,950,.66,true)
+ }
+ // Unverified candidate by the Guest House lawn. Only the roof footprint
+ // is visible from above. Keep the pavilion simple until a photo is available.
+ {
+  const x=440,y=623,a=-half-.09,b=box(x,y,a);
+  prune(x,y,9,9);
+  blocked.push([x,y,3.7,3.85,a]);
+  b(redRoof,0,0,7.6,7.8,.26);
+  b(stoneEdge,0,0,7.78,7.96,.09,.26);
+  b(slab,0,4.35,3.6,.78,.176);
+  b(cream,0,-1.67,5.36,3.3,2.49,.35);
+  b(deep,0,.07,2.5,.23,2.06,.36);
+  const slope=.34;
+  b(stoneEdge,0,.2,3.13,.34,.16,2.42);
+  b(redRoof,0,.24,2.88,.32,.076,2.35);
+  for(const s of [-1,1]){
+   b(redRoof,s*.56,.23,1.065,.115,1.95,.39);
+   b(stoneEdge,s*1.36,.16,.24,.32,2.01,.35);
+   for(let j=0;j<3;j++){
+    b(deep,s*.56,.309,.88,.055,.515,.49+.625*j);
+    b(redRoof,s*.56,.347,.73,.04,.445,.525+.625*j)
+   }
+   b(saffron,s*.16,.395,.063,.087,.22,1.22);
+   for(const v of [3.04,-3.04]){
+    b(stoneEdge,s*3.05,v,.55,.55,2.51,.35);
+    for(const h of [.35,2.52])b(redRoof,s*3.05,v,.78,.78,.21,h)
+   }
+   // The two roof planes meet over an open, shaded porch.
+   b(cream,0,s*3.3,7.4,.42,.22,2.66);
+   b(cream,s*3.07,0,.5,6.6,.22,2.66);
+   b(redRoof,s*3.07,1.45,.36,3,.15,.94);
+   for(let i=0;i<6;i++)b(stoneEdge,s*3.07,.28+i*.43,.18,.18,.59,.35);
+   b(stoneEdge,0,s*4.18,8.6,.18,.1,2.775);
+   b(red,0,s*2.15,8.6,4.62,.138,3.18,null,s*slope);
+   for(let i=-9;i<=9;i++){
+    const p=local(x,y,a,i*.45,0),q=local(x,y,a,i*.45,s*4.3);
+    beam([...p,3.72],[...q,2.91],.037,redRoof)
+   }
+  }
+  b(cream,0,0,7.3,7.24,.085,2.845);
+  b(stoneEdge,0,0,8.68,.29,.15,3.65);
+  const hook=local(x,y,a,0,2.82);
+  post(...hook,.014,.35,2.51,metal);
+  for(let j=0;j<4;j++)post(...hook,.14-.027*j,.06,2.3+.057*j,saffron);
+  hedge(434,617,444,617,.68);hedge(434,629,444,629,.68,true)
  }
  // Children’s playground, staff housing, shaded parking.
  prune(367,782,24,14);
@@ -564,7 +732,7 @@ window.buildDistricts = function ({
  function ground(g,stroke,area,turn,blotch){
   for(let [x,y,w,d,a,c] of [[366,782,86,41,0,'#9c9857'],[692,669,58,62,0,'#c59475'],
    [772,667,77,73,0,'#ad9066'],[692,986,72,38,0,'#c3aa87'],[652,1041,84,83,0,'#c0a784'],
-   [249,1129,79,284,0,'#b4a490'],[912,682,62,38,0,'#a79786'],[646,941,18,17,0,'#b07155'],
+   [249,1129,79,284,0,'#b4a490'],[912,682,62,38,0,'#a79786'],[645,938,15,24,0,'#bc9682'],[440,623,11,11,-.09,'#c7aa8c'],
    [1178,417,54,52,.49,'#b4a082'],[721,578,160,52,0,'#7c914a'],[912,364,207,95,0,'#b3a183'],
    [638,431,97,41,0,'#c4a27d'],[509,1500,82,96,tilt,'#ac9a7e']]){
    turn(x,y,a,()=>{g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d)})

@@ -444,12 +444,12 @@ body.walking #view:active{cursor:grabbing}
  position:fixed;top:0;right:0;bottom:0;left:0;isolation:isolate;overflow:hidden;z-index:10;
  background:linear-gradient(165deg,#f6b56e,#9b522e 38%,#302717 74%,#18150e);
  color:#fffdf6;user-select:none;touch-action:none;
- transition:opacity .58s cubic-bezier(.4,0,.18,1) .12s
+ transition:opacity .36s cubic-bezier(.4,0,.18,1)
 }
 #status.revealed{opacity:0;pointer-events:none}
 #status::before,#status::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1}
-#status::before{
- background:url(assets/golden-hour.webp?model=1) 50% 52% / cover no-repeat;
+#status[data-photo]::before{
+ background:url(assets/golden-hour.webp?model=2) 50% 52% / cover no-repeat;
  transform-origin:50% 54%;animation:campusArrival 4s cubic-bezier(.16,.49,.25,1) both
 }
 @keyframes campusArrival{from{transform:scale(1.035)}to{transform:scale(1)}}
@@ -474,7 +474,7 @@ body.walking #view:active{cursor:grabbing}
 #loadPercent{font:700 clamp(16px,min(2.35vw,3.65vh),36px)/1 "Red Hat Display",sans-serif;
  font-variant-numeric:tabular-nums;text-align:right;min-width:2.55em}
 @media not all and (min-aspect-ratio:17/20){
- #status::before{background-image:url(assets/golden-hour-portrait.webp?model=1);background-position:50% 50%}
+ #status[data-photo]::before{background-image:url(assets/golden-hour-portrait.webp?model=2);background-position:50% 50%}
 }
 @media(orientation:portrait){
  #status .revealContent{left:max(7vw,var(--left));right:max(7vw,var(--right))}
@@ -486,3 +486,23 @@ body.walking #view:active{cursor:grabbing}
  #status .wordmark{font-size:36px}
  #status .revealContent{bottom:calc(5vh + env(safe-area-inset-bottom))}
 }
+
+/* Keep the plan usable independently of the WebGL scene. */
+#status[hidden], #status.revealed #quickPlan{display:none}
+#quickPlan{
+ position:absolute;top:var(--top);right:var(--right);min-height:44px;
+ padding:0 16px;border:1px solid #fff9;border-radius:22px;
+ background:#142a3ee8;color:#fff;font-size:14px
+}
+#quickPlan:hover{background:#142a3e}
+#quickPlan:focus-visible{outline:3px solid white}
+#northSheet .mapSelect>div{flex:1}
+.mapKey span:nth-child(1) i{background:#be7652}
+.mapKey span:nth-child(2) i{background:white;border:1px solid #988f7d}
+.mapKey span:nth-child(3) i{background:#ffefbb;border:1px solid #e6cc92;height:6px}
+.mapKey span:nth-child(4) i{background:#88ab69}
+#siteDrawing{font-family:"Red Hat Text",sans-serif}
+#walkUI:focus{outline:none}
+.routeNote{font-size:13px}
+#northSheet .magnify[hidden],#northPlan[hidden]{display:none}
+#campusApp[inert]{visibility:hidden}

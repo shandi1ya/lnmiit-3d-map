@@ -1,0 +1,11 @@
+/* A readable, scrollable plan when scripting is disabled. */
+html,body{overflow:auto;height:auto;background:#fffaf0}
+#campusApp,#status,#northSheet .magnify,#northSheet .note,
+#northSheet button,#northSheet label{display:none}
+#northSheet[hidden]{display:flex;position:static;flex-direction:column;max-width:920px;margin:auto}
+#northSheet noscript{display:block;padding:0 18px}
+#northSheet section{order:1;touch-action:auto}
+#northSheet aside{display:block;order:2}
+#northSheet .mapSelect{display:block}
+#siteDrawing{height:auto;touch-action:auto;cursor:auto;flex:auto}
+#northSheet select{height:44px}

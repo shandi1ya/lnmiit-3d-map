@@ -136,11 +136,16 @@ window.LNRegion=(()=>{
   let seed=8113;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const pick=list=>list[Math.floor(random()*list.length)];
+  // Index expanded house footprints once instead of scanning the entire village
+  // for every tree and building. The largest candidate radius is under six units.
+  const houseGrid=new Map(),key=(x,y)=>x+1024*y;
+  function nearby(x,y){return houseGrid.get(key(Math.floor(x/32),Math.floor(y/32)))}
+  const corridors=[main,...roads,...dirt];
   const valid=(p,r)=>{
    const [x,y]=p;
    if(inside(p,reservoir)||inside(p,site)||inside(p,quarry))return false;
    if(x>657&&x<718&&y>216&&y<278)return false;
-   for(const path of [main,...roads,...dirt]){
+   for(const path of corridors){
     const safe=r+(path===main?3:path===roads[0]?1.5:1);
     for(let i=1;i<path.length;i++){
      const a=path[i-1],b=path[i];
@@ -151,6 +156,14 @@ window.LNRegion=(()=>{
    return true
   };
   function home(x,y,w,d,a,h,roof){
+   const buffer=Math.max(.5*Math.hypot(w,d)+6,(w+d)*.59);
+   const bounds=[x,y,w,d];
+   for(let i=Math.floor((x-buffer)/32);i<=Math.floor((x+buffer)/32);i++)
+    for(let j=Math.floor((y-buffer)/32);j<=Math.floor((y+buffer)/32);j++){
+     const cell=key(i,j);
+     if(!houseGrid.has(cell))houseGrid.set(cell,[]);
+     houseGrid.get(cell).push(bounds)
+    }
    houses.push([x,y,w,d,a,h,roof||pick(['#beb4a1','#ddd5bd','#b68766','#ddd1ad','#aec2bd','#aea496']),pick(['#ae7953','#c9ab87','#e2d6b7','#c3b19e','#d7bc95'])])
   }
   // Rows of sheds opposite the west gate, roadside shops, farm compounds.
@@ -165,7 +178,7 @@ window.LNRegion=(()=>{
    for(let j=0;j<n*7&&n>0;j++){
     const x=cx+(random()-.5)*2*w,y=cy+(random()-.5)*2*h;
     const length=3.7+random()*5,depth=2.9+random()*3.5,r=Math.hypot(length,depth)/2;
-    if(!valid([x,y],r)||houses.some(([u,v,l,d])=>(x-u)**2+(y-v)**2<(r+.5*Math.hypot(l,d))**2))continue;
+    if(!valid([x,y],r)||nearby(x,y)?.some(([u,v,l,d])=>(x-u)**2+(y-v)**2<(r+.5*Math.hypot(l,d))**2))continue;
     home(x,y,length,depth,a+(random()-.5)*.27,3.4+Math.floor(random()*1.27)*3.05);n--
    }
   }
@@ -189,7 +202,7 @@ window.LNRegion=(()=>{
   }
   const canopy=['#495e32','#526632','#394f2e','#68703c','#637738','#4d6832'];
   function tree(x,y,k=1){
-   if(!valid([x,y],.3)||houses.some(([u,v,w,h])=>Math.abs(x-u)+Math.abs(y-v)<(w+h)*.59))return;
+   if(!valid([x,y],.3)||nearby(x,y)?.some(([u,v,w,h])=>Math.abs(x-u)+Math.abs(y-v)<(w+h)*.59))return;
    trees.push([x,y,k*(1.45+random()*2.22),pick(canopy)])
   }
   for(let [poly] of parcels){

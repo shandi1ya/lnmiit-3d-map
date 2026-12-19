@@ -5,7 +5,7 @@ const el=id=>document.getElementById(id),root=el('northSheet'),drawing=el('siteD
 // Read the registered coordinates from the static plan, including when offline.
 let backdrop;
 function landscape(){
- if(backdrop)return;
+ if(backdrop||!window.LNRegion)return;
  const coords=tag=>Array.from(content.querySelector(tag).points,p=>[p.x,p.y]);
  const area=LNRegion, data=area.generate(coords('polyline'),coords('polygon'));
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1800;
@@ -25,8 +25,27 @@ function paint(){let b=drawing.getBoundingClientRect(),f=Math.min(b.width/1700,b
  x=Math.min(lx,Math.max(-lx,x));y=Math.min(ly,Math.max(-ly,y));content.setAttribute('transform','translate('+(580+x)+' '+(910+y)+') scale('+scale+') translate(-580 -910)')}
 function fit(){scale=1;x=y=0;paint()}
 function pick(i,zoom=false){index.value=i;pins.forEach((p,j)=>p.classList.toggle('picked',j===Number(i)));if(zoom){let a=pins[i].transform.baseVal.getItem(0).matrix;scale=Math.max(2.1,scale);x=(580-a.e)*scale;y=(910-a.f)*scale;paint()}}
-function toggle(){root.hidden=location.hash!=='#plan';document.getElementById('panel').inert=!root.hidden;document.getElementById('walkStart').inert=!root.hidden;if(!root.hidden){if(root.dataset.wide)wide();else fit();pick(+index.value)}}
-function close(){if(el('returnCampus').hidden)return;history.replaceState(null,'',location.pathname+location.search);toggle()}
+function toggle(){
+ root.hidden=location.hash!=='#plan'&&el('fallback').hidden;
+ if(el('status'))el('status').hidden=!root.hidden;
+ const app=el('campusApp');
+ app.inert=!root.hidden||!app.dataset.ready;
+ if(!root.hidden){
+  if(el('walkSheet').open)el('walkSheet').close();
+  if(root.dataset.wide&&window.LNRegion)wide();else fit();
+  pick(+index.value);
+  if((window.top===window||document.hasFocus())&&!root.contains(document.activeElement))index.focus({preventScroll:true})
+ }else if(!app.inert){
+  const focus=document.body.classList.contains('walking')?'walkUI':el('bodyControls').hidden?'min':'northPlan';
+  el(focus).focus({preventScroll:true})
+ }
+}
+function close(){
+ if(el('returnCampus').hidden||el('returnCampus').disabled)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ toggle()
+ document.dispatchEvent(new Event('open3D'));
+}
 function zoom(k,u=0,v=0){let z=Math.max(.25,Math.min(6,scale*k));x=u+(x-u)*z/scale;y=v+(y-v)*z/scale;scale=z;paint()}
 function point(e){let b=drawing.getBoundingClientRect(),f=Math.min(b.width/1700,b.height/1950);return [(e.clientX-b.left-b.width/2)/f,(e.clientY-b.top-b.height/2)/f]}
 drawing.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0019),...point(e))};
@@ -41,9 +60,18 @@ pins.forEach((p,i)=>p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDe
 index.onchange=()=>pick(+index.value,true);
 el('widePlan').onclick=()=>scale<.5?fit():wide();
 el('smallerPlan').onclick=()=>zoom(.72);el('largerPlan').onclick=()=>zoom(1.38);el('fitSite').onclick=fit;
-el('startHere').onclick=()=>{close();document.dispatchEvent(new CustomEvent('visitSitePoint',{detail:+index.value}))};
+el('startHere').onclick=()=>{
+ const app=el('campusApp');
+ if(!app.dataset.ready)app.dataset.arrival=index.value;
+ else document.dispatchEvent(new CustomEvent('visitSitePoint',{detail:+index.value}));
+ close()
+};
 el('returnCampus').onclick=close;
-document.addEventListener('DOMContentLoaded',()=>el('northPlan').onclick=()=>{root.dataset.wide=el('v-region').getAttribute('aria-pressed')==='true'?'1':'';location.hash='plan'});
+el('northPlan').onclick=()=>{root.dataset.wide=el('v-region').getAttribute('aria-pressed')==='true'?'1':'';location.hash='plan'};
+el('quickPlan').hidden=false;
+el('quickPlan').onclick=()=>{location.hash='plan'};
+window.campusPlan=true;
+if(!window.LNRegion)el('widePlan').hidden=true;
 addEventListener('keydown',e=>{if(!root.hidden){e.stopImmediatePropagation();if(e.key==='Escape')close()}},true);
 addEventListener('resize',()=>{move.clear();paint()});addEventListener('hashchange',toggle);toggle()
 })();

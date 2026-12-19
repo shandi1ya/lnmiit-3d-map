@@ -2,6 +2,8 @@
 
 A student-built virtual tour of the LNM Institute of Information Technology in Jaipur. Explore the campus from above, switch to a north-up plan or walk between 36 landmarks.
 
+See the [college website integration guide](INTEGRATION.md) for the lightweight embed, security headers and staging checklist.
+
 ## Deploy on Vercel
 
 Import this repository into Vercel and keep the root directory at the repository root. Use the **Other** preset. The included `vercel.json` publishes `public` without an install or build command. Deploy the default branch. Share the deployment URL, or append `/#plan` for the interactive plan and `/#walk` for the on-foot tour.
@@ -29,7 +31,7 @@ Choose [Daylight](https://lnmiit-3d-map.vercel.app/?light=noon), [Golden hour](h
 
 ## Loading screen
 
-The loading screen uses two renders of the initial Golden hour aerial camera with labels and controls omitted. The browser preloads only the matching wide or tall WebP. The gold bar estimates progress from completed setup stages, including module loading, texture generation, geometry and the first render. The map accepts input as the image fades. Reduced motion skips the animation, and the plan remains accessible without WebGL.
+The loading screen uses two renders of the initial Golden hour aerial camera with labels and controls omitted. The 3D view requests the matching wide or tall WebP. A direct visit to #plan defers the entire renderer and 3D artwork until the visitor chooses 3D or walking mode. The gold bar estimates progress from completed setup stages, including module loading, texture generation, geometry and the first render. The map accepts input as the image fades. Reduced motion skips the animation, and the plan remains accessible without WebGL.
 
 ## Project layout
 
@@ -39,6 +41,7 @@ The loading screen uses two renders of the initial Golden hour aerial camera wit
 - `public/js/surroundings.js` defines the reservoir, fields, roads, bridge decks, settlements and terrain. Its 1,516-unit square spans about 3.23 km. Each unit equals four campus grid units, or 2.1296 m. The test checks the full kilometre margin from the boundary, including the southern bend.
 - `public/js/plan.js` handles plan navigation and transfers the selected landmark to the 3D view. Landmark indices are shared across both views.
 - `public/vendor` and `public/assets` include the renderer, fonts and their notices. The walking character is based on artwork provided by the project owner.
+- Run `node tests/release.cjs` for header, local asset and renderer integrity checks.
 - Run `node tests/campus.cjs` with Node.js 20 or newer to simulate walking and check all ordered landmark routes. This test stubs the browser and GPU. Check the rendered scene on WebGL hardware before a release.
 
 ## Scope and references

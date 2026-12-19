@@ -2,7 +2,8 @@ const stopsByHash={'#gh':7,'#gh-extension':6,'#gate-walk':20,'#hanuman-temple':2
 (async()=>{
 const loader=window.campusLoader;
 if(!window.THREE||!THREE.Sky||!THREE.FXAAShader)throw new Error('Could not load the 3D library.');
-await document.getElementById('hero').decode();
+const hero=document.getElementById('hero');
+if(document.getElementById('campusApp').hidden)return;
 await loader?.step(16);
 const T=THREE, PI=Math.PI, D2R=PI/180;
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
@@ -25,11 +26,37 @@ controls.maxPolarAngle=PI/2-0.03;controls.minDistance=3;controls.maxDistance=160
 await loader?.step(20);
 /* ---------- textures ---------- */
 
-function tex(w,h,draw,rx=1,ry=1,color=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(color)t.encoding=T.sRGBEncoding;return t}
+// Draw in the original coordinate system so reducing atlas memory never
+// shifts a road, changes UVs or alters the procedural random sequence.
+const smallGPU=Math.min(innerWidth,innerHeight)<640||window.navigator?.deviceMemory<=4||window.navigator?.hardwareConcurrency<=4;
+function tex(w,h,draw,rx=1,ry=1,color=true){
+ const c=document.createElement('canvas');
+ const cap=Math.min(renderer.capabilities.maxTextureSize||4096,w===4096?2048:smallGPU?1024:2048);
+ const scale=Math.min(1,cap/Math.max(w,h));
+ c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+ const g=c.getContext('2d',{willReadFrequently:true});
+ if(scale!==1)g.scale(c.width/w,c.height/h);
+ draw(g,w,h);
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(smallGPU?2:4,renderer.capabilities.getMaxAnisotropy());if(color)t.encoding=T.sRGBEncoding;return t}
 
 function grain(g,w,h,n,a,sz=1.6){const shades=Array.from({length:32},(_,i)=>(i<16?"rgba(255,235,210,":"rgba(40,15,8,")+(a*((i%16)+.5)/16)+")");for(let i=0;i<n;i++){const l=rnd()<.5;g.fillStyle=shades[(l?0:16)+Math.floor(rnd()*16)];g.fillRect(rnd()*w,rnd()*h,sz,sz)}}
 
-function blot(g,w,h,n,r0,r1,cols,a){for(let i=0;i<n;i++){const x=rnd()*w,y=rnd()*h,r=r0+rnd()*(r1-r0),c=cols[Math.floor(rnd()*cols.length)];const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}}
+const stamps=new Map();
+function shade(g,x,y,r,c,a){
+ const key=c+'-'+a;
+ let stamp=stamps.get(key);
+ if(!stamp){
+  stamp=document.createElement('canvas');stamp.width=stamp.height=96;
+  const brush=stamp.getContext('2d',{willReadFrequently:true});
+  const gr=brush.createRadialGradient(48,48,0,48,48,48);
+  gr.addColorStop(0,'rgba('+c+','+a+')');gr.addColorStop(1,'rgba('+c+',0)');
+  brush.fillStyle=gr;brush.fillRect(0,0,96,96);stamps.set(key,stamp)
+ }
+ g.drawImage(stamp,x-r,y-r,2*r,2*r)
+}
+function blot(g,w,h,n,r0,r1,cols,a){
+ for(let i=0;i<n;i++)shade(g,rnd()*w,rnd()*h,r0+rnd()*(r1-r0),cols[Math.floor(rnd()*cols.length)],a)
+}
 // dressed red sandstone ashlar: 4 courses x 2 blocks, mottled, with sedimentary banding, chamfered edges and thin joints
 
 function ashlar(bump){return (g,w,h)=>{const rows=4,cols=2,bh=h/rows,bw=w/cols;
@@ -790,7 +817,10 @@ const mapO=[-440,-140],mapL=2112;
 
 function inSite(x,y){let yes=false;for(let i=0,j=outside.length-1;i<outside.length;j=i++){const [ax,ay]=outside[i],[bx,by]=outside[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)yes=!yes}return yes}
 
-function roadDist(x,y,lines,limit){for(const r of lines)for(let i=1;i<r.length;i++){let [a,b]=r[i-1],[c,d]=r[i],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy));if((x-a-t*dx)**2+(y-b-t*dy)**2<limit*limit)return true}return false}
+function roadDist(x,y,lines,limit){for(const r of lines)for(let i=1;i<r.length;i++){
+ const [a,b]=r[i-1],[c,d]=r[i];
+ if(x<Math.min(a,c)-limit||x>Math.max(a,c)+limit||y<Math.min(b,d)-limit||y>Math.max(b,d)+limit)continue;
+ const dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy));if((x-a-t*dx)**2+(y-b-t*dy)**2<limit*limit)return true}return false}
 
 function vacant(x,y,r){
  for(let p of stops){let a=heading(p,p.slice(2)),u=x-p[0],v=y-p[1],d=u*Math.cos(a)+v*Math.sin(a);if(d>-4&&d<Math.min(48,dist2d(p,p.slice(2)))&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<r+3.6)return false}
@@ -889,6 +919,23 @@ leafM.map=tex(256,128,(g,w,h)=>{
   g.beginPath();g.arc(w*randomLeaf(),h*randomLeaf(),1+randomLeaf()*(i<700?5:1.7),0,2*PI);g.fill()
  }
 });
+// Each of the thousands of crowns uses the same non-indexed polyhedron.
+ // Share identical vertices without merging UV seams or changing the silhouette.
+{
+ const ids=new Map(),indices=[],attrs=Object.entries(geoLeaf.attributes);
+ const arrays=attrs.map(()=>[]);
+ for(let i=0;i<geoLeaf.attributes.position.count;i++){
+  const values=attrs.map(([,a])=>a.array.subarray(i*a.itemSize,(i+1)*a.itemSize));
+  const key=values.join('|');
+  if(!ids.has(key)){
+   ids.set(key,ids.size);
+   values.forEach((v,j)=>arrays[j].push(...v))
+  }
+  indices.push(ids.get(key))
+ }
+ attrs.forEach(([name,a],j)=>geoLeaf.setAttribute(name,new T.Float32BufferAttribute(arrays[j],a.itemSize)));
+ geoLeaf.setIndex(indices)
+}
 const crownBatch=inst(geoLeaf,leafM,crowns,(d,[x,y,z,r])=>{d.position.set(x,y,z);d.scale.set(r,r*.86,r*1.02);d.rotation.y=x},p=>p[4]);
 inst(new T.CylinderGeometry(.12,.25,1,6),trunkM,stems,(o,[x,z,h,r])=>{o.position.set(x,h/2,z);o.scale.set(r,h,r)}).castShadow=false;
 await loader?.step(59);
@@ -943,7 +990,7 @@ const fieldTex=tex(4096,4096,(g,w,h)=>{
  for(let x of [524,560])turn(x,1019,0,()=>{g.fillStyle='#456c72';g.fillRect(-18,-32,36,64);g.fillStyle='#b06248';g.fillRect(-14,-27,28,54);g.strokeStyle='#f6e5ca';g.lineWidth=.48;g.strokeRect(-14,-27,28,54);g.strokeRect(-14,0,28,0);g.beginPath();g.arc(0,0,3.6,0,2*PI);g.stroke();for(let s of [-1,1]){g.fillStyle='#50767a';g.fillRect(-5,s*27,10,-s*11);g.strokeRect(-5,s*27,10,-s*11);g.beginPath();g.arc(0,s*23,12.4,s===1?PI:0,s===1?2*PI:PI);g.stroke()}});
  g.fillStyle='#5d8181';g.fillRect(504,1052,37,65);g.fillStyle='#bd9366';g.fillRect(541,1052,39,65);g.strokeStyle='#f3deb9';g.lineWidth=.65;for(let x of [508,546]){g.strokeRect(x,1058,28,52);g.strokeRect(x,1084,28,0)}
  district.finish(g,stroke,area,turn,blotch);
- for(const [x,y,s] of woods){let r=9*s,grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(27,38,17,.76)');grad.addColorStop(1,'rgba(33,49,21,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}
+ for(const [x,y,s] of woods)shade(g,x,y,9*s,'27,38,17',.76);
  g.restore();stroke(outside,'#aa8e68',2,true);
  const strip=(pts,c,w)=>stroke(pts.map(([x,z])=>entryAt(x,z)),c,w/S);
  area([[-46,-24],[-1,-22],[-1,30],[-23,55],[-43,57]].map(p=>entryAt(...p)),'#c2a679');
@@ -990,6 +1037,7 @@ const streets=new T.Group();scene.add(streets);streets.visible=false;
 
 function streetBatch(g,m,items,fn){if(!items.length)return;const o=inst(g,m,items,fn);streets.add(o);return o}
 const paving=[],poles=[],zebras=[];
+const crossingRoutes=routes.map((_,li)=>routes.filter((_,idx)=>idx!==li));
 for(let [li,l] of [approach,...routes.slice(1)].entries())for(let j=li===0?5:1;j<l.length;j++){
  let a=l[j-1],b=l[j],len=dist2d(a,b),t=heading(a,b),wide=li===0?10.6:5.3;
  function sidePoint(i,d){return local(a[0],a[1],t,i,d)}
@@ -997,7 +1045,7 @@ for(let [li,l] of [approach,...routes.slice(1)].entries())for(let j=li===0?5:1;j
   const n=Math.floor(len/3.2);
   for(let i=0;i<n;i++){
    let q=sidePoint((i+.5)*len/n,side*wide);
-   if(!clearAt(...q,.4)||roadDist(...q,routes.filter((_,idx)=>idx!==li),5.5)||roadDist(...q,walks,2.4))continue;
+   if(!clearAt(...q,.4)||roadDist(...q,crossingRoutes[li],5.5)||roadDist(...q,walks,2.4))continue;
    paving.push([...q,t,len/n-.06])
   }
  }
@@ -1147,7 +1195,8 @@ for(let j of [-1,1]){
  let tails=group(head,j*.035,.105,-.245);tails.rotation.z=.46*j;tails.rotation.x=.6;tube(tails,'red',.024,.035,.16,0,-.07,0,.5)
 }
 // Use the supplied face as a texture on the curved front of the head.
-const faceTex=tex(512,512,g=>{const im=document.getElementById('hero');g.drawImage(im,303,102,418,448,0,0,512,512)});
+// The guide is only visible on foot. An image failure must not block the tour.
+const faceTex=tex(512,512,g=>{g.fillStyle='#f5b284';g.fillRect(0,0,512,512)});
 const faceMesh=new T.Mesh(new T.SphereGeometry(.234,32,24,.51,2.12,.51,2.33),new T.MeshBasicMaterial({map:faceTex,alphaTest:.45}));faceMesh.position.set(0,.018,.007);head.add(faceMesh);
 
 function hand(p,s){
@@ -1284,7 +1333,7 @@ scene.add(clouds);
 
 const hemi=new T.HemisphereLight();scene.add(hemi);
 const sun=new T.DirectionalLight();sun.castShadow=true;
-const SM=Math.min(innerWidth,innerHeight)<640?1536:3072;
+const SM=Math.min(renderer.capabilities.maxTextureSize||3072,smallGPU?1024:2048);
 sun.shadow.mapSize.set(SM,SM);
 scene.add(sun);
 const fill=new T.DirectionalLight();scene.add(fill);
@@ -1559,7 +1608,7 @@ const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 // Bound the post-processing buffers on high-density phones and large displays.
 function resize(){
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
- const ratio=Math.min(devicePixelRatio||1,walking?1.24:1.5,Math.sqrt((walking?1880000:4200000)/(w*h)),4096/Math.max(w,h));
+ const ratio=Math.min(devicePixelRatio||1,walking?1.24:1.5,Math.sqrt((smallGPU?(walking?960000:1600000):(walking?1880000:4200000))/(w*h)),4096/Math.max(w,h));
  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
  renderer.setSize(w,h,false);
  const v=renderer.getDrawingBufferSize(new T.Vector2());
@@ -1603,8 +1652,20 @@ footprint.rotation.x=-PI/2;streets.add(footprint);player.traverse(o=>o.castShado
 // Walking controls and navigation
 const $=id=>document.getElementById(id),sheet=$('walkSheet'),ui=$('walkUI'),radar=$('radar'),big=$('fullMap');
 const icons={cam:'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1 M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',exit:'M10 3H4v18h6m5-4 5-5-5-5m5 5H9',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01',cross:'M6 6l12 12M6 18 18 6',pace:'M15 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M4 11l4-3 5 1 3 4h4m-8-4-3 6-5 5m6-6 5 2 2 5'};
-for(let b of document.querySelectorAll('[data-icon]'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[b.dataset.icon]+'"/></svg>');
-document.querySelectorAll('.portraitCopy').forEach(el=>el.src=$('hero').src);
+for(const b of document.querySelectorAll('[data-icon]')){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ path.setAttribute('d',icons[b.dataset.icon]);svg.appendChild(path);b.prepend(svg)
+}
+function loadGuide(){
+ if(hero.src)return;
+ hero.src='assets/guide.webp';
+ document.querySelectorAll('.portraitCopy').forEach(el=>el.src=hero.src);
+ hero.decode().then(()=>{
+  faceTex.image.getContext('2d').drawImage(hero,303,102,418,448,0,0,512,512);
+  faceTex.needsUpdate=true;fresh()
+ }).catch(()=>document.querySelectorAll('.portraitCopy').forEach(el=>el.src='assets/campus.svg'))
+}
 const pins=stops.map((p,i)=>{
  let e=document.createElement('button');e.className='walkPin';e.hidden=true;e.textContent=shortNames[i]+' ';e.appendChild(document.createElement('span'));e.onclick=()=>openSheet(i);$('pins').appendChild(e);return e
 });
@@ -1638,9 +1699,10 @@ let shadowCenter=null;
 
 function enterWalk(){
  if(walking)return;
+ loadGuide();
  restoreWalk={p:camera.position.clone(),t:controls.target.clone(),spin:controls.autoRotate,fov:camera.fov,aspect:camera.aspect};
  tween=null;spinOn(false);controls.enabled=false;walking=true;streets.visible=true;layer.hidden=true;
- document.body.classList.add('walking');$('walkStart').blur();
+ document.body.classList.add('walking');if(!document.getElementById('campusApp').inert)ui.focus({preventScroll:true});
  let i=currentView==='aerial'||['top','stair','eye','ahead'].includes(currentView)?0:Number(currentView);
  if(currentView==='region'||String(currentView).startsWith('area-')){
   const [u,v]=LNRegion.targets[currentView==='region'?3:+currentView.slice(5)];
@@ -1661,7 +1723,7 @@ function enterWalk(){
 function leaveWalk(){
  if(!walking)return;
  if(sheet.open)sheet.close();lastWalk=[wx,wy,yaw,pitch];walking=false;facingGoal=null;endTrip();resetMove();player.visible=sight.visible=streets.visible=false;
- detailAround(null);document.body.classList.remove('walking');let b=restoreWalk;
+ detailAround(null);document.body.classList.remove('walking');$('walkStart').focus({preventScroll:true});let b=restoreWalk;
  controls.enabled=true;camera.position.copy(b.p);camera.fov=b.fov;controls.target.copy(b.t);
  POST.ao=LIGHTS[activeLight].ao;POST.bloom=LIGHTS[activeLight].bloom;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;
  resize();if(b.aspect!==camera.aspect)refitView();spinOn(b.spin);controls.update();fresh()
@@ -1678,7 +1740,7 @@ function moving(){ $('hintWalk').hidden=true; if(trip&&!trip.paused){trip.paused
 function looking(){lookUntil=performance.now()+1800;$('hintWalk').hidden=true;fresh()}
 const moveKeys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'];
 addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||sheet.open)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||sheet.open||document.getElementById('campusApp').inert)return;
  if(!walking&&compact&&e.code==='Escape'&&!bodyControls.hidden){collapse(true);minBtn.focus();return}
  if(!walking&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW'].includes(e.code)&&!e.target.closest('input,select,summary'))enterWalk();
  if(!walking)return;
@@ -1745,8 +1807,9 @@ function tapGround(x,y){
  startTrip(goal,-1)
 }
 // Local north-up map and campus directory
-const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height=1950;
-{
+let baseMap;
+function makeBaseMap(){
+ baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height=1950;
  const g=baseMap.getContext('2d');g.translate(270,120);g.lineCap=g.lineJoin='round';
  function lines(list,col,w,fill=false){g.strokeStyle=g.fillStyle=col;g.lineWidth=w;for(let line of list){g.beginPath();line.forEach(([x,y])=>g.lineTo(x,y));fill?g.fill():g.stroke()}}
  lines([outside],'#bfca98',2,true);lines([outside.concat([outside[0]])],'#91a074',3);
@@ -1775,6 +1838,7 @@ const baseMap=document.createElement('canvas');baseMap.width=1650;baseMap.height
 let mapFrame;
 
 function drawMap(c,large=false){
+ if(!baseMap)makeBaseMap();
  const outsideRoad=onHighway(pos()),g=c.getContext('2d'),w=c.width,h=c.height,z=large?Math.min((w-46)/Math.max(1580,2*Math.abs(wx-540)+90),(h-48)/Math.max(1820,2*Math.abs(wy-902)+90)):w/300,
  ox=w*.5-(large?540:wx)*z,oy=h*.5-(large?902:wy)*z;
  if(large)mapFrame={ox,oy,z};
@@ -2063,7 +2127,8 @@ function render(t){
 }
 
 function frame(now){
- if(location.hash==='#plan'){requestAnimationFrame(frame);return}
+ if(document.getElementById('campusApp').hidden)return;
+ if(document.hidden||(location.hash==='#plan'&&window.campusPlan)){requestAnimationFrame(frame);return}
  if(walking){walkFrame(now);requestAnimationFrame(frame);return}
  {
   if(tween){let u=clamp((now-tween.start)/tween.dur),e=easeIO(u);camera.position.lerpVectors(tween.p0,tween.p1,e);camera.position.y+=4*e*(1-e)*tween.h;controls.target.lerpVectors(tween.t0,tween.t1,e);if(u>=1)tween=null;fresh()}
@@ -2080,7 +2145,10 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
  // The same public link works at startup and when changing hash in an open tour.
  function applyCampusLink(initial=false){
   const hash=location.hash;
-  if(stopsByHash[hash]!==undefined){
+  const arrival=Number(document.getElementById('campusApp').dataset.arrival);
+  if(initial&&!hash&&Number.isInteger(arrival)&&stops[arrival]){
+   go(String(arrival),true);enterWalk();notifyWalk(campusLabels[arrival].name)
+  }else if(stopsByHash[hash]!==undefined){
    const index=stopsByHash[hash];
    go(String(index),true);enterWalk();notifyWalk(campusLabels[index].name)
   }else if(hash==='#surroundings')go('region',initial);
@@ -2088,20 +2156,23 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
   else if(hash==='#walk')enterWalk();
   else if(hash==='#gate'&&!initial)go('20');
   if(initial){
-   if(walking)walkFrame(performance.now());
+   if(hash==='#plan'&&window.campusPlan)fresh();
+   else if(walking)walkFrame(performance.now());
    else{render(0);dirty=0}
-  }
-  fresh()
+  }else fresh()
  }
  await loader?.step(92);
+ if(document.getElementById('campusApp').hidden)return;
  applyCampusLink(true);
  requestAnimationFrame(frame);
- document.getElementById('campusApp').inert=false;
+ document.getElementById('campusApp').inert=location.hash==='#plan'&&!!window.campusPlan;
  document.getElementById('startHere').disabled=false;
  document.getElementById('returnCampus').disabled=false;
  if(loader)loader.finish();
  else document.getElementById('status')?.remove();
- addEventListener('hashchange',()=>applyCampusLink())
+ addEventListener('hashchange',()=>{if(!document.getElementById('campusApp').hidden)applyCampusLink()});
+ document.getElementById('campusApp').dataset.ready='1';
+ window.performance?.mark?.('campus-ready')
 }
 })().catch(error=>{
  console.error('Campus initialization failed',error);
@@ -2111,6 +2182,5 @@ document.addEventListener('visitSitePoint',e=>{if(!walking)enterWalk();jumpTo(e.
  el('status')?.remove();
  if(stopsByHash[location.hash]!==undefined)el('planIndex').value=stopsByHash[location.hash];
  if(['#surroundings','#bridge-walk'].includes(location.hash))el('northSheet').dataset.wide='1';
- location.hash='plan';
- window.dispatchEvent(new Event('hashchange'));
+ window.dispatchEvent(new Event('campusUnavailable'));
 });
